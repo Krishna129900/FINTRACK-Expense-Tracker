@@ -43,6 +43,7 @@ def _resolve_database_uri() -> str:
     raw = (
         os.environ.get("DATABASE_URL")
         or os.environ.get("POSTGRES_URL")
+        or os.environ.get("NEON_DATABASE_URL")
         or os.environ.get("POSTGRES_PRISMA_URL")
         or ""
     ).strip()
@@ -88,6 +89,11 @@ class Config:
     SECRET_KEY = _get_or_create_dev_secret()
     SQLALCHEMY_DATABASE_URI = _resolve_database_uri()
     SQLALCHEMY_TRACK_MODIFICATIONS = False
+    SQLALCHEMY_ENGINE_OPTIONS = (
+        {}
+        if SQLALCHEMY_DATABASE_URI.startswith("sqlite")
+        else {"pool_pre_ping": True, "pool_recycle": 300}
+    )
     TOKEN_EXPIRATION_SECONDS = int(os.environ.get("TOKEN_EXPIRATION_SECONDS", 604800))
     CORS_ORIGINS = _resolve_cors_origins()
     COOKIE_SECURE = (
@@ -119,4 +125,5 @@ class Config:
 class TestConfig(Config):
     TESTING = True
     SQLALCHEMY_DATABASE_URI = "sqlite:///:memory:"
+    SQLALCHEMY_ENGINE_OPTIONS = {}
     SECRET_KEY = secrets.token_hex(32)

@@ -1,5 +1,5 @@
 from flask import Flask, jsonify
-from sqlalchemy import event
+from sqlalchemy import event, text
 from werkzeug.exceptions import HTTPException
 from app.extensions import cors, db
 from app.routes.analytics import analytics_bp
@@ -60,6 +60,12 @@ def create_app(config_class=Config) -> Flask:
                 cursor.execute("PRAGMA foreign_keys=ON")
                 cursor.close()
 
-        db.create_all()
+            db.create_all()
+        elif app.config["SQLALCHEMY_DATABASE_URI"].startswith("postgresql"):
+            with db.engine.begin() as conn:
+                conn.execute(text("SELECT pg_advisory_xact_lock(74839201)"))
+                db.metadata.create_all(bind=conn)
+        else:
+            db.create_all()
 
     return app

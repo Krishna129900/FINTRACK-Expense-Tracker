@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0B1220" />
+    <title>Offline — FINTRACK</title>
+    <style>
+      :root {
+        color-scheme: dark;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+        font-family: "Inter", system-ui, -apple-system, sans-serif;
+        background: radial-gradient(circle at top right, rgba(59, 130, 246, 0.2), transparent 45%),
+          radial-gradient(circle at bottom left, rgba(16, 185, 129, 0.16), transparent 45%),
+          #0b1220;
+        color: #ffffff;
+      }
+      .card {
+        width: 100%;
+        max-width: 440px;
+        background: rgba(17, 28, 47, 0.85);
+        border: 1px solid rgba(148, 163, 184, 0.2);
+        border-radius: 20px;
+        padding: 32px 28px;
+        text-align: center;
+        box-shadow: 0 24px 60px rgba(2, 6, 23, 0.65);
+      }
+      img {
+        width: 64px;
+        height: 64px;
+        border-radius: 16px;
+        margin-bottom: 16px;
+        border: 1px solid rgba(255, 255, 255, 0.15);
+      }
+      h1 {
+        margin: 0 0 8px;
+        font-size: 1.5rem;
+        font-weight: 800;
+      }
+      p {
+        margin: 0 0 24px;
+        color: #94a3b8;
+        font-size: 0.95rem;
+        line-height: 1.55;
+      }
+      button {
+        appearance: none;
+        border: none;
+        border-radius: 12px;
+        padding: 12px 22px;
+        font-size: 0.95rem;
+        font-weight: 700;
+        color: #ffffff;
+        cursor: pointer;
+        background: linear-gradient(135deg, #3b82f6, #10b981);
+        box-shadow: 0 10px 25px rgba(37, 99, 235, 0.35);
+      }
+      button:active {
+        transform: translateY(1px);
+      }
+    </style>
+  </head>
+  <body>
+    <main class="card">
+      <img src="/icons/icon-192x192.png" alt="FINTRACK logo" />
+      <h1>You are offline</h1>
+      <p>
+        FINTRACK requires an active internet connection to sync your private financial ledger and
+        FIN-G AI insights securely.
+      </p>
+      <button type="button" onclick="window.location.reload()">Try Again</button>
+    </main>
+  </body>
+</html>
