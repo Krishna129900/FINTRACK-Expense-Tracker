@@ -49,7 +49,9 @@ def _resolve_database_uri() -> str:
     ).strip()
     if raw:
         if raw.startswith("postgres://"):
-            return "postgresql://" + raw[len("postgres://") :]
+            return "postgresql+psycopg://" + raw[len("postgres://") :]
+        if raw.startswith("postgresql://"):
+            return "postgresql+psycopg://" + raw[len("postgresql://") :]
         return raw
 
     if IS_VERCEL:
