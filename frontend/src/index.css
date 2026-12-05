@@ -1,0 +1,103 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --ft-bg: #f8fafc;
+  --ft-surface: #ffffff;
+  --ft-surface-2: #f1f5f9;
+  --ft-border: rgba(15, 23, 42, 0.08);
+  --ft-text: #0f172a;
+  --ft-text-muted: #475569;
+  --ft-glass-bg: rgba(255, 255, 255, 0.78);
+  --ft-glass-border: rgba(15, 23, 42, 0.08);
+}
+
+html.dark {
+  --ft-bg: #0b1220;
+  --ft-surface: #111c2f;
+  --ft-surface-2: #16243b;
+  --ft-border: rgba(148, 163, 184, 0.14);
+  --ft-text: #ffffff;
+  --ft-text-muted: #94a3b8;
+  --ft-glass-bg: rgba(17, 28, 47, 0.72);
+  --ft-glass-border: rgba(148, 163, 184, 0.15);
+}
+
+html,
+body {
+  background-color: var(--ft-bg);
+  color: var(--ft-text);
+  font-family: "Plus Jakarta Sans", Inter, system-ui, sans-serif;
+  overflow-x: hidden;
+  scroll-behavior: smooth;
+}
+
+@layer utilities {
+  .glass-card {
+    background: var(--ft-glass-bg);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--ft-glass-border);
+  }
+
+  .gradient-text {
+    background: linear-gradient(135deg, #3b82f6 0%, #38bdf8 48%, #10b981 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .tabular-nums-currency {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Custom sleek scrollbar */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.3);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.5);
+}
+
+/* Skeleton shimmer */
+@keyframes ft-shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.skeleton-shimmer {
+  background: linear-gradient(
+    90deg,
+    rgba(148, 163, 184, 0.08) 25%,
+    rgba(148, 163, 184, 0.18) 50%,
+    rgba(148, 163, 184, 0.08) 75%
+  );
+  background-size: 200% 100%;
+  animation: ft-shimmer 1.6s infinite linear;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html,
+  body {
+    scroll-behavior: auto;
+  }
+  .skeleton-shimmer {
+    animation: none;
+  }
+}

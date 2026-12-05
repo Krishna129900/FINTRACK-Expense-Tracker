@@ -1,0 +1,38 @@
+# Python / Flask
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+backend/.venv/
+.venv/
+venv/
+*.db
+*.sqlite
+*.sqlite3
+backend/instance/
+instance/
+.pytest_cache/
+
+# Environment variables
+.env
+backend/.env
+frontend/.env
+.env.local
+.env.*.local
+
+# Node / Vite Frontend
+node_modules/
+frontend/node_modules/
+frontend/dist/
+dist/
+dist-ssr/
+*.local
+
+# Logs & Editors
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

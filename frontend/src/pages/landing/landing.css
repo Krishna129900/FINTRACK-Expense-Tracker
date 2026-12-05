@@ -1,0 +1,134 @@
+/* Scoped styles strictly for the FINTRACK 3D Landing Page */
+
+.fintrack-landing-root {
+  position: relative;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+.fintrack-landing-light {
+  background: radial-gradient(
+      circle at 15% 12%,
+      rgba(59, 130, 246, 0.14),
+      transparent 42%
+    ),
+    radial-gradient(
+      circle at 86% 24%,
+      rgba(16, 185, 129, 0.14),
+      transparent 44%
+    ),
+    linear-gradient(180deg, #ffffff 0%, #f8fafc 52%, #eff6ff 100%);
+  color: #0f172a;
+}
+
+.fintrack-landing-dark {
+  background: radial-gradient(
+      circle at 18% 10%,
+      rgba(59, 130, 246, 0.22),
+      transparent 45%
+    ),
+    radial-gradient(
+      circle at 85% 22%,
+      rgba(16, 185, 129, 0.16),
+      transparent 44%
+    ),
+    linear-gradient(180deg, #060b16 0%, #0b1220 50%, #0d1729 100%);
+  color: #f8fafc;
+}
+
+.fintrack-landing-grid-bg {
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse at center, black 45%, transparent 80%);
+  -webkit-mask-image: radial-gradient(ellipse at center, black 45%, transparent 80%);
+}
+
+.fintrack-landing-light .fintrack-landing-grid-bg {
+  background-image: linear-gradient(
+      to right,
+      rgba(37, 99, 235, 0.06) 1px,
+      transparent 1px
+    ),
+    linear-gradient(to bottom, rgba(37, 99, 235, 0.06) 1px, transparent 1px);
+}
+
+.fintrack-landing-dark .fintrack-landing-grid-bg {
+  background-image: linear-gradient(
+      to right,
+      rgba(59, 130, 246, 0.1) 1px,
+      transparent 1px
+    ),
+    linear-gradient(to bottom, rgba(59, 130, 246, 0.1) 1px, transparent 1px);
+}
+
+.fintrack-landing-glass {
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.3s ease;
+}
+
+.fintrack-landing-light .fintrack-landing-glass {
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(15, 23, 42, 0.1);
+  box-shadow: 0 18px 45px -20px rgba(15, 23, 42, 0.14);
+}
+
+.fintrack-landing-dark .fintrack-landing-glass {
+  background: rgba(17, 28, 47, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  box-shadow: 0 22px 50px -20px rgba(2, 6, 23, 0.8),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+.fintrack-landing-card-3d {
+  transform-style: preserve-3d;
+  perspective: 1100px;
+}
+
+.fintrack-landing-card-3d:hover {
+  transform: translateY(-6px) rotateX(2deg) rotateY(-2deg);
+}
+
+.fintrack-landing-light .fintrack-landing-card-3d:hover {
+  border-color: rgba(37, 99, 235, 0.35);
+  box-shadow: 0 24px 55px -20px rgba(37, 99, 235, 0.22);
+}
+
+.fintrack-landing-dark .fintrack-landing-card-3d:hover {
+  border-color: rgba(59, 130, 246, 0.48);
+  box-shadow: 0 24px 60px -20px rgba(37, 99, 235, 0.38),
+    0 0 28px -10px rgba(16, 185, 129, 0.25);
+}
+
+.fintrack-landing-gradient-text {
+  background: linear-gradient(125deg, #2563eb 0%, #38bdf8 48%, #10b981 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.fintrack-landing-canvas-wrap {
+  perspective: 1200px;
+}
+
+@keyframes fintrack-landing-float {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+.fintrack-landing-float-slow {
+  animation: fintrack-landing-float 5.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fintrack-landing-card-3d:hover {
+    transform: none;
+  }
+  .fintrack-landing-float-slow {
+    animation: none;
+  }
+}
