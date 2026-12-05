@@ -1,0 +1,11 @@
+{
+  "appId": "com.fintrack.app",
+  "appName": "FINTRACK",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "backgroundColor": "#0B1220"
+  }
+}

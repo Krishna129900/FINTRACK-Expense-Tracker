@@ -67,6 +67,13 @@ def _resolve_cors_origins() -> list[str]:
         ).split(",")
         if origin.strip()
     ]
+    for mobile_origin in (
+        "https://localhost",
+        "http://localhost",
+        "capacitor://localhost",
+    ):
+        if "*" not in origins and mobile_origin not in origins:
+            origins.append(mobile_origin)
     for env_key in ("VERCEL_URL", "VERCEL_BRANCH_URL", "VERCEL_PROJECT_PRODUCTION_URL"):
         host = os.environ.get(env_key, "").strip()
         if host:

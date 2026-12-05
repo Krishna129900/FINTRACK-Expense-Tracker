@@ -38,3 +38,14 @@ Thumbs.db
 .idea/
 .firebase/
 .vercel/
+
+# Mobile / Android builds & signing keys
+frontend/android/.gradle/
+frontend/android/build/
+frontend/android/app/build/
+frontend/android/app/release/
+frontend/android/local.properties
+*.apk
+*.aab
+*.jks
+*.keystore
