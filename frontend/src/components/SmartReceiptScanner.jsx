@@ -1552,8 +1552,8 @@ export default function SmartReceiptScanner({
                 )}
               </div>
               <p className="font-mono font-bold text-slate-900 dark:text-white">
-                {detectedReceipt.amount != null
-                  ? formatCurrency(detectedReceipt.amount, currency)
+                {detectedReceipt.amount != null && Number(detectedReceipt.amount) > 0
+                  ? `${currency === "INR" ? "₹" : ""}${Number(detectedReceipt.amount).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
                   : "Enter manually below"}
               </p>
             </div>

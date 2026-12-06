@@ -484,3 +484,142 @@ def test_blurry_and_partial_capture_quality_diagnostics(client):
     assert "Receipt is partially visible." in r["diagnostics"]
     assert "Amount could not be identified." in r["diagnostics"]
     assert "Please capture the receipt again." in r["diagnostics"]
+
+
+def test_zero_amount_rejected_and_full_db_analytics_budget_pipeline(client):
+    headers = _register_and_header(client, email="pipeline@example.com")
+
+    # 1. Receipt with negative discount WITHOUT currency sign ("-50.00") + subtotal + GST -> Grand Total 540.00
+    scan_res = client.post(
+        "/api/transactions/receipt/scan",
+        headers=headers,
+        json={
+            "source_type": "camera",
+            "ocr_text": (
+                "Merchant: ABC Restaurant\n"
+                "Date: 06/12/2026\n"
+                "Subtotal: ₹500\n"
+                "GST: ₹90\n"
+                "Discount: -50.00\n"
+                "Grand Total: ₹540\n"
+                "Paid via UPI"
+            ),
+        },
+    )
+    assert scan_res.status_code == 200
+    r = scan_res.get_json()["receipt"]
+    assert r["amount"] == 540.0
+    assert r["amount_formatted"] == "540.00"
+    assert r["discount_amount"] == 50.0
+
+    # 2. Receipt containing only ₹0.00 must NEVER populate amount with 0
+    zero_scan = client.post(
+        "/api/transactions/receipt/scan",
+        headers=headers,
+        json={
+            "source_type": "camera",
+            "ocr_text": "Merchant: ABC Store\nGrand Total: ₹0.00\nBalance Due: 0.00",
+        },
+    )
+    assert zero_scan.status_code == 200
+    zr = zero_scan.get_json()["receipt"]
+    assert zr["amount"] is None
+    assert "amount" in zr["missing_fields"]
+    assert zr["field_confidence"]["amount"] == "low"
+
+    # 3. Confirming zero or non-numeric formatted strings directly is blocked at backend validation (0 rows created)
+    for bad_amt in (0, 0.0, -25, "₹540.00", "1,250.50"):
+        bad_confirm = client.post(
+            "/api/transactions/receipt/confirm",
+            headers=headers,
+            json={
+                "transaction_type": "expense",
+                "amount": bad_amt,
+                "category": "Food",
+                "description": "Invalid amount check",
+                "payment_method": "UPI",
+                "transaction_date": "2026-12-06",
+            },
+        )
+        assert bad_confirm.status_code == 400
+
+    # 4. Create a current-month Food budget & confirm numeric decimals (540.00 expense, 1250.50 expense, 2000.00 income)
+    from datetime import date
+
+    today = date.today()
+    today_iso = today.isoformat()
+    b_res = client.post(
+        "/api/budgets",
+        headers=headers,
+        json={"category": "Food", "amount": 5000.00, "month": today.month, "year": today.year},
+    )
+    assert b_res.status_code == 201
+
+    c1 = client.post(
+        "/api/transactions/receipt/confirm",
+        headers=headers,
+        json={
+            "transaction_type": "expense",
+            "amount": 540.00,
+            "category": "Food",
+            "merchant": "ABC Restaurant",
+            "description": "ABC Restaurant — Dinner",
+            "payment_method": "UPI",
+            "transaction_date": today_iso,
+            "source_type": "camera",
+        },
+    )
+    c2 = client.post(
+        "/api/transactions/receipt/confirm",
+        headers=headers,
+        json={
+            "transaction_type": "expense",
+            "amount": 1250.50,
+            "category": "Shopping",
+            "merchant": "Reliance Mart",
+            "description": "Reliance Mart — Groceries",
+            "payment_method": "Debit Card",
+            "transaction_date": today_iso,
+            "source_type": "gallery",
+        },
+    )
+    c3 = client.post(
+        "/api/transactions/receipt/confirm",
+        headers=headers,
+        json={
+            "transaction_type": "income",
+            "amount": 2000.00,
+            "category": "Salary",
+            "merchant": "Acme Corp",
+            "description": "Acme Corp — Stipend",
+            "payment_method": "Bank Transfer",
+            "transaction_date": today_iso,
+            "source_type": "gallery",
+        },
+    )
+    assert c1.status_code == 201 and c1.get_json()["transaction"]["amount"] == 540.0
+    assert c2.status_code == 201 and c2.get_json()["transaction"]["amount"] == 1250.5
+    assert c3.status_code == 201 and c3.get_json()["transaction"]["amount"] == 2000.0
+
+    # Verify transactions list, dashboard balance, income/expense totals, category analytics & budget usage
+    txs = client.get("/api/transactions", headers=headers).get_json()["transactions"]
+    assert len(txs) == 3
+
+    summary = client.get("/api/analytics/summary", headers=headers).get_json()
+    assert summary["total_income"] == 2000.0
+    assert summary["total_expenses"] == 1790.5
+    assert summary["total_balance"] == 209.5
+
+    cats = client.get("/api/analytics/categories?range=30d", headers=headers).get_json()
+    exp_map = {row["category"]: row["amount"] for row in cats["expense_categories"]}
+    inc_map = {row["category"]: row["amount"] for row in cats["income_categories"]}
+    assert exp_map["Food"] == 540.0
+    assert exp_map["Shopping"] == 1250.5
+    assert inc_map["Salary"] == 2000.0
+
+    budgets = client.get(
+        f"/api/budgets?month={today.month}&year={today.year}", headers=headers
+    ).get_json()["budgets"]
+    food_budget = next(b for b in budgets if b["category"] == "Food")
+    assert food_budget["spent"] == 540.0
+    assert food_budget["remaining"] == 4460.0

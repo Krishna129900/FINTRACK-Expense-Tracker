@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { ArrowDownCircle, ArrowUpCircle, Loader2 } from "lucide-react";
 import { useNotifications } from "../context/NotificationContext";
@@ -24,10 +24,12 @@ export default function TransactionForm({
   highlightedFields = [],
   missingFields = [],
   fieldConfidence = null,
+  resolvedTypeOverride = null,
   onClearSmart = null,
 }) {
   const isEditing = Boolean(initialData?.id);
   const isSmartPrefilled = Boolean(!isEditing && prefillVersion > 0 && prefillData);
+  const submitLockRef = useRef(false);
   const shouldReduceMotion = useReducedMotion();
   const { showToast } = useToast();
   const { refreshNotifications } = useNotifications();
@@ -54,12 +56,15 @@ export default function TransactionForm({
   const [errors, setErrors] = useState({});
   const [serverError, setServerError] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const lastAppliedPrefillVersionRef = useRef(0);
 
   const availableCategories =
     txType === "income" ? INCOME_CATEGORIES : EXPENSE_CATEGORIES;
 
   useEffect(() => {
     if (!prefillVersion || !prefillData) return;
+    if (lastAppliedPrefillVersionRef.current === prefillVersion) return;
+    lastAppliedPrefillVersionRef.current = prefillVersion;
     setErrors({});
     setServerError("");
 
@@ -69,10 +74,13 @@ export default function TransactionForm({
         ? prefillData.transaction_type
         : "";
     setTxType(nextType);
+    const rawAmt = prefillData.amount;
+    const numericAmt =
+      rawAmt !== null && rawAmt !== undefined && rawAmt !== ""
+        ? Number(String(rawAmt).replace(/[₹,\s]/g, ""))
+        : NaN;
     setAmount(
-      prefillData.amount !== null && prefillData.amount !== undefined
-        ? String(prefillData.amount)
-        : ""
+      Number.isFinite(numericAmt) && numericAmt > 0 ? numericAmt.toFixed(2) : ""
     );
 
     const allowedCats =
@@ -96,7 +104,17 @@ export default function TransactionForm({
   }, [prefillVersion, prefillData]);
 
   useEffect(() => {
+    if (!resolvedTypeOverride?.version) return;
+    const overrideType = resolvedTypeOverride.type;
+    if (overrideType === "income" || overrideType === "expense") {
+      setTxType(overrideType);
+      setErrors((prev) => ({ ...prev, transaction_type: undefined }));
+    }
+  }, [resolvedTypeOverride]);
+
+  useEffect(() => {
     if (!resetSignal || isEditing) return;
+    lastAppliedPrefillVersionRef.current = 0;
     setErrors({});
     setServerError("");
     setTxType(defaultType);
@@ -122,8 +140,9 @@ export default function TransactionForm({
     if (txType !== "income" && txType !== "expense") {
       next.transaction_type = "Please confirm whether this is an Expense or Income.";
     }
-    const num = Number(amount);
-    if (!amount || Number.isNaN(num) || num <= 0) {
+    const cleanAmtStr = String(amount ?? "").replace(/[₹,\s]/g, "");
+    const num = Number(cleanAmtStr);
+    if (!cleanAmtStr || Number.isNaN(num) || !Number.isFinite(num) || num <= 0) {
       next.amount = "Enter a valid amount greater than zero.";
     } else if (num > 1000000000) {
       next.amount = "Amount exceeds maximum limit.";
@@ -143,13 +162,18 @@ export default function TransactionForm({
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (submitLockRef.current || submitting) return;
     setServerError("");
     if (!validate()) return;
 
+    submitLockRef.current = true;
     setSubmitting(true);
+    const cleanAmount = Number(
+      Number(String(amount).replace(/[₹,\s]/g, "")).toFixed(2)
+    );
     const payload = {
       transaction_type: txType,
-      amount: Number(amount),
+      amount: cleanAmount,
       category,
       description: description.trim(),
       transaction_date: transactionDate,
@@ -202,6 +226,7 @@ export default function TransactionForm({
         type: "error",
       });
     } finally {
+      submitLockRef.current = false;
       setSubmitting(false);
     }
   };

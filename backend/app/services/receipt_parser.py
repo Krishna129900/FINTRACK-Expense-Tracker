@@ -530,6 +530,7 @@ def _extract_amounts_and_taxes(text: str) -> dict:
 
     for line in lines:
         low = line.lower()
+        is_discount_line = any(lbl in low for lbl in _DISCOUNT_LABELS)
         # Mask date/time tokens so numbers like 2026-12-06 don't pose as amounts
         scrubbed_line = _DATE_SUBSTR_RE.sub(" ", line)
         found_nums: list[float] = []
@@ -542,13 +543,15 @@ def _extract_amounts_and_taxes(text: str) -> dict:
             start_idx = m.start()
             after_char = scrubbed_line[end_idx : end_idx + 1]
             before_char = scrubbed_line[start_idx - 1 : start_idx] if start_idx > 0 else ""
-            if after_char == "%" or before_char in ("-", "/") or after_char in ("-", "/"):
+            if after_char == "%" or after_char in ("-", "/"):
+                continue
+            if before_char == "/" or (before_char == "-" and not is_discount_line):
                 continue
             digits_only = raw_num.replace(",", "").split(".")[0]
             if len(digits_only) >= 8 and not has_currency and "." not in raw_num:
                 continue
             val = _to_decimal_amount(raw_num)
-            if val is not None:
+            if val is not None and val > 0:
                 found_nums.append(val)
                 numeric_pool.add(val)
 
@@ -564,13 +567,16 @@ def _extract_amounts_and_taxes(text: str) -> dict:
                 subtotal_val = line_val
             continue
 
-        if any(lbl in low for lbl in _DISCOUNT_LABELS):
+        if is_discount_line:
             if discount_val is None:
                 discount_val = line_val
             continue
 
         if any(re.search(rf"\b{re.escape(lbl)}\b", low) for lbl in ("cgst", "sgst", "igst", "utgst")):
-            gst_parts.extend(found_nums if len(found_nums) <= 2 else [line_val])
+            if "cgst" in low and "sgst" in low and len(found_nums) >= 2:
+                gst_parts.extend(found_nums[-2:])
+            else:
+                gst_parts.append(line_val)
             continue
 
         if re.search(r"\b(total\s*gst|gst|service\s*tax|tax)\b", low) and "invoice" not in low and "gstin" not in low:
@@ -670,9 +676,12 @@ def _extract_amounts_and_taxes(text: str) -> dict:
         primary_candidates.append((50, balance_fallback))
 
     final_amount = None
-    if primary_candidates:
-        primary_candidates.sort(key=lambda item: (item[0], item[1]), reverse=True)
-        final_amount = primary_candidates[0][1]
+    positive_candidates = [(p, v) for p, v in primary_candidates if v is not None and v > 0]
+    if positive_candidates:
+        positive_candidates.sort(key=lambda item: (item[0], item[1]), reverse=True)
+        final_amount = round(positive_candidates[0][1], 2)
+        if final_amount <= 0:
+            final_amount = None
 
     return {
         "amount": final_amount,
@@ -1088,7 +1097,21 @@ def _finalize_confidence(result: dict, raw_text: str) -> dict:
     review: list[str] = []
     diagnostics: list[str] = []
 
-    if result.get("amount") is None:
+    raw_amt = result.get("amount")
+    clean_amt: float | None = None
+    formatted_amt: str | None = None
+    if raw_amt is not None and not isinstance(raw_amt, bool):
+        try:
+            amt_dec = Decimal(str(raw_amt)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+            if amt_dec > 0:
+                clean_amt = float(amt_dec)
+                formatted_amt = f"{amt_dec:.2f}"
+        except (InvalidOperation, ValueError):
+            clean_amt = None
+    result["amount"] = clean_amt
+    result["amount_formatted"] = formatted_amt
+
+    if clean_amt is None:
         missing.append("amount")
         diagnostics.append("Amount could not be identified.")
     if not result.get("transaction_date"):
@@ -1165,6 +1188,7 @@ def parse_receipt_document(raw_text: str, source_type: str = "gallery", enable_a
         "subtotal": amounts_info.get("subtotal"),
         "gst_amount": amounts_info.get("gst_amount"),
         "discount": amounts_info.get("discount"),
+        "discount_amount": amounts_info.get("discount"),
         "tip": amounts_info.get("tip"),
         "math_verified": amounts_info.get("math_verified", False),
         "transaction_date": iso_date,

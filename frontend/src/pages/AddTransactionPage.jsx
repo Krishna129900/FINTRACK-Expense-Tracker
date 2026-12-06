@@ -16,6 +16,7 @@ export default function AddTransactionPage() {
 
   const [detectedReceipt, setDetectedReceipt] = useState(null);
   const [prefillVersion, setPrefillVersion] = useState(0);
+  const [resolvedTypeSignal, setResolvedTypeSignal] = useState(null);
   const [resetSignal, setResetSignal] = useState(0);
   const [allowDuplicate, setAllowDuplicate] = useState(false);
   const [duplicateOverrideList, setDuplicateOverrideList] = useState([]);
@@ -60,7 +61,8 @@ export default function AddTransactionPage() {
         (f) => f !== "transaction_type"
       ),
     }));
-    setPrefillVersion((v) => v + 1);
+    // Update only the transaction type without resetting user-edited amount or details
+    setResolvedTypeSignal({ type: chosenType, version: Date.now() });
   };
 
   const handleClearSmart = () => {
@@ -68,6 +70,7 @@ export default function AddTransactionPage() {
     setAllowDuplicate(false);
     setDuplicateOverrideList([]);
     setPrefillVersion(0);
+    setResolvedTypeSignal(null);
     setResetSignal((s) => s + 1);
   };
 
@@ -150,6 +153,7 @@ export default function AddTransactionPage() {
             highlightedFields={detectedReceipt?.review_fields || []}
             missingFields={detectedReceipt?.missing_fields || []}
             fieldConfidence={detectedReceipt?.field_confidence || null}
+            resolvedTypeOverride={resolvedTypeSignal}
             onClearSmart={handleClearSmart}
           />
         </GlassCard>
