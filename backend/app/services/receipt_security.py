@@ -7,12 +7,12 @@ from html.parser import HTMLParser
 from io import BytesIO
 from urllib.parse import urljoin, urlparse
 import requests
-from PIL import Image, ImageOps, UnidentifiedImageError
+from PIL import Image, ImageFilter, ImageOps, ImageStat, UnidentifiedImageError
 
 MAX_RECEIPT_FILE_BYTES = 10 * 1024 * 1024  # 10 MB
 MAX_URL_FETCH_BYTES = 10 * 1024 * 1024
 MAX_IMAGE_PIXELS = 25_000_000
-MAX_OCR_IMAGE_DIMENSION = 2200
+MAX_OCR_IMAGE_DIMENSION = 2800
 MAX_REDIRECTS = 3
 
 Image.MAX_IMAGE_PIXELS = MAX_IMAGE_PIXELS
@@ -133,9 +133,14 @@ def sanitize_uploaded_image_bytes(
                     Image.Resampling.LANCZOS,
                 )
             clean_rgb = transposed.convert("RGB")
+            # Gentle auto-contrast & edge-preserving sharpen for server-normalized copies
+            enhanced = ImageOps.autocontrast(clean_rgb, cutoff=1)
+            enhanced = enhanced.filter(
+                ImageFilter.UnsharpMask(radius=1.2, percent=115, threshold=3)
+            )
             out_buf = BytesIO()
             # Re-encode cleanly to strip all EXIF/GPS/embedded metadata
-            clean_rgb.save(out_buf, format="PNG", optimize=True)
+            enhanced.save(out_buf, format="PNG", optimize=True)
             return out_buf.getvalue(), "image/png", True
     except ReceiptSecurityError:
         raise
@@ -158,6 +163,21 @@ def validate_pdf_bytes(raw_bytes: bytes) -> None:
         )
     if b"%PDF-" not in raw_bytes[:1024]:
         raise ReceiptSecurityError("Invalid PDF file header.")
+
+
+def estimate_image_blur_score(raw_bytes: bytes) -> float | None:
+    """Estimate sharpness via Laplacian edge variance on grayscale thumbnail."""
+    try:
+        with Image.open(BytesIO(raw_bytes)) as img:
+            gray = ImageOps.exif_transpose(img).convert("L")
+            gray.thumbnail((640, 640), Image.Resampling.BILINEAR)
+            lap = gray.filter(
+                ImageFilter.Kernel((3, 3), (0, -1, 0, -1, 4, -1, 0, -1, 0), scale=1, offset=128)
+            )
+            stat = ImageStat.Stat(lap)
+            return round(float(stat.var[0]), 2)
+    except Exception:
+        return None
 
 
 def to_data_url(raw_bytes: bytes, mime_type: str) -> str:

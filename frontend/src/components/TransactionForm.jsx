@@ -23,6 +23,7 @@ export default function TransactionForm({
   onConfirmSubmit = null,
   highlightedFields = [],
   missingFields = [],
+  fieldConfidence = null,
   onClearSmart = null,
 }) {
   const isEditing = Boolean(initialData?.id);
@@ -205,8 +206,35 @@ export default function TransactionForm({
     }
   };
 
-  const isNeedsReview = (field) =>
-    highlightedFields.includes(field) || missingFields.includes(field);
+  const isNeedsReview = (field) => {
+    const fc = fieldConfidence?.[field];
+    return (
+      highlightedFields.includes(field) ||
+      missingFields.includes(field) ||
+      fc === "low" ||
+      fc === "missing"
+    );
+  };
+
+  const renderConfidenceTag = (field, fallbackNote) => {
+    if (!isSmartPrefilled) return null;
+    if (isNeedsReview(field)) {
+      return (
+        <span className="text-amber-500 font-medium normal-case">
+          {fallbackNote}
+        </span>
+      );
+    }
+    const fc = fieldConfidence?.[field];
+    if (fc === "high") {
+      return (
+        <span className="text-emerald-500 font-medium normal-case">
+          (Verified)
+        </span>
+      );
+    }
+    return null;
+  };
 
   const getInputClass = (field) =>
     `w-full px-3.5 py-2.5 rounded-xl border text-slate-900 dark:text-white text-sm placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500 transition-all ${
@@ -227,11 +255,7 @@ export default function TransactionForm({
       <div>
         <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">
           Transaction Type{" "}
-          {isSmartPrefilled && isNeedsReview("transaction_type") && (
-            <span className="text-amber-500 font-medium normal-case">
-              (Confirm Income or Expense)
-            </span>
-          )}
+          {renderConfidenceTag("transaction_type", "(Confirm Income or Expense)")}
         </label>
         <div className="grid grid-cols-2 gap-3">
           <button
@@ -275,11 +299,7 @@ export default function TransactionForm({
             className="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5"
           >
             Amount (₹){" "}
-            {isSmartPrefilled && isNeedsReview("amount") && (
-              <span className="text-amber-500 font-medium normal-case">
-                (Enter amount)
-              </span>
-            )}
+            {renderConfidenceTag("amount", "(Review / Enter amount)")}
           </label>
           <input
             id="tx-amount"
@@ -302,11 +322,7 @@ export default function TransactionForm({
             className="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5"
           >
             Category{" "}
-            {isSmartPrefilled && isNeedsReview("category") && (
-              <span className="text-amber-500 font-medium normal-case">
-                (Review)
-              </span>
-            )}
+            {renderConfidenceTag("category", "(Review)")}
           </label>
           <select
             id="tx-category"
@@ -338,11 +354,7 @@ export default function TransactionForm({
             className="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5"
           >
             Merchant / Shop{" "}
-            {isNeedsReview("merchant") && (
-              <span className="text-amber-500 font-medium normal-case">
-                (Optional — verify)
-              </span>
-            )}
+            {renderConfidenceTag("merchant", "(Optional — verify)")}
           </label>
           <input
             id="tx-merchant"
@@ -389,11 +401,7 @@ export default function TransactionForm({
               className="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400"
             >
               Transaction Date{" "}
-              {isSmartPrefilled && isNeedsReview("transaction_date") && (
-                <span className="text-amber-500 font-medium normal-case">
-                  (Missing)
-                </span>
-              )}
+              {renderConfidenceTag("transaction_date", "(Missing / verify)")}
             </label>
             {isSmartPrefilled && !transactionDate && (
               <button
@@ -423,11 +431,7 @@ export default function TransactionForm({
             className="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5"
           >
             Payment Method{" "}
-            {isSmartPrefilled && isNeedsReview("payment_method") && (
-              <span className="text-amber-500 font-medium normal-case">
-                (Review)
-              </span>
-            )}
+            {renderConfidenceTag("payment_method", "(Review)")}
           </label>
           <select
             id="tx-payment"

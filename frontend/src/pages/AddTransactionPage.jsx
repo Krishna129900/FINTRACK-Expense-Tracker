@@ -149,6 +149,7 @@ export default function AddTransactionPage() {
             onConfirmSubmit={handleConfirmScannedTransaction}
             highlightedFields={detectedReceipt?.review_fields || []}
             missingFields={detectedReceipt?.missing_fields || []}
+            fieldConfidence={detectedReceipt?.field_confidence || null}
             onClearSmart={handleClearSmart}
           />
         </GlassCard>

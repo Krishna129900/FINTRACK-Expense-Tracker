@@ -147,58 +147,171 @@ export async function decodeQrFromCanvas(canvas) {
   }
 }
 
-export async function rotateImagePreview(fileOrDataUrl, rotationDegrees = 0) {
+export async function rotateImagePreview(
+  fileOrDataUrl,
+  rotationDegrees = 0,
+  { customCropRect = null, autoCrop = false } = {}
+) {
+  const {
+    loadImageSource,
+    renderOrientedCanvas,
+    analyzeCanvasQuality,
+    detectReceiptBoundaries,
+    cropAndDewarpCanvas,
+  } = await import("./receiptCv.js");
+
   const loaded = await loadImageSource(fileOrDataUrl);
-  const canvas = renderRotatedCanvas(loaded, rotationDegrees);
+  const orientedCanvas = renderOrientedCanvas(loaded, rotationDegrees);
+  const detected = detectReceiptBoundaries(orientedCanvas);
+  const effectiveCrop = customCropRect || (autoCrop ? detected.cropRect : { left: 0, top: 0, right: 1, bottom: 1 });
+  const { canvas: activeCanvas, perspectiveCorrected, cropped } = cropAndDewarpCanvas(
+    orientedCanvas,
+    effectiveCrop,
+    autoCrop && !customCropRect && detected.boundaryDetected ? detected.quad : null
+  );
+  const quality = analyzeCanvasQuality(activeCanvas);
+
   const blob = await new Promise((resolve) =>
-    canvas.toBlob((b) => resolve(b), "image/png", 0.95)
+    activeCanvas.toBlob((b) => resolve(b), "image/png", 0.96)
   );
   return {
-    previewDataUrl: canvas.toDataURL("image/png"),
+    previewDataUrl: activeCanvas.toDataURL("image/png"),
+    orientedPreviewDataUrl: orientedCanvas.toDataURL("image/png"),
     pngBlob: blob,
-    canvas,
+    canvas: activeCanvas,
+    quality: {
+      ...quality,
+      partiallyVisible: detected.partiallyVisible,
+      boundaryDetected: detected.boundaryDetected,
+      autoCropped: cropped,
+      perspectiveCorrected,
+      cropRect: customCropRect || detected.cropRect,
+      width: activeCanvas.width,
+      height: activeCanvas.height,
+    },
   };
+}
+
+function scoreOcrCandidate(text) {
+  const trimmed = (text || "").trim();
+  if (!trimmed) return 0;
+  const digitMatches = trimmed.match(/\d/g)?.length || 0;
+  const lineCount = trimmed.split(/\r?\n/).filter((l) => l.trim().length > 1).length;
+  return trimmed.length + digitMatches * 3 + lineCount * 6;
 }
 
 export async function runReceiptOcrAndQr({
   fileOrDataUrl,
   rotationDegrees = 0,
+  customCropRect = null,
+  autoCrop = true,
+  language = "eng",
   qrOnly = false,
   onProgress,
 }) {
-  onProgress?.("Preparing image & scanning QR codes...");
-  const { previewDataUrl, pngBlob, canvas } = await rotateImagePreview(
-    fileOrDataUrl,
-    rotationDegrees
-  );
+  onProgress?.("Detecting receipt edges, lighting & QR codes...");
+  const { preprocessReceiptImage, enhanceCanvasForOcr } = await import("./receiptCv.js");
+  const {
+    orientedCanvas,
+    croppedCanvas,
+    ocrCanvas,
+    previewDataUrl,
+    orientedPreviewDataUrl,
+    pngBlob,
+    quality,
+  } = await preprocessReceiptImage(fileOrDataUrl, {
+    rotationDegrees,
+    customCropRect,
+    autoCrop,
+  });
 
-  const qrPayload = await decodeQrFromCanvas(canvas);
+  let qrPayload = await decodeQrFromCanvas(croppedCanvas);
+  if (!qrPayload && quality.autoCropped) {
+    qrPayload = await decodeQrFromCanvas(orientedCanvas);
+  }
   if (qrOnly) {
     return {
       ocrText: "",
       qrPayload,
       previewDataUrl,
+      orientedPreviewDataUrl,
       pngBlob,
+      quality,
     };
   }
-  const ocrCanvas = buildHighContrastOcrCanvas(canvas);
 
   onProgress?.("Analyzing Your Receipt...");
   let ocrText = "";
   try {
     const { createWorker } = await import("tesseract.js");
-    const worker = await createWorker("eng", 1, {
-      logger: (msg) => {
-        if (msg?.status === "recognizing text" && typeof msg.progress === "number") {
-          const pct = Math.round(msg.progress * 100);
-          onProgress?.(`Analyzing Your Receipt... (${pct}%)`);
-        }
-      },
-    });
+    const requestedLang = language === "eng+hin" ? "eng+hin" : "eng";
+    let worker;
+    try {
+      worker = await createWorker(requestedLang, 1, {
+        logger: (msg) => {
+          if (msg?.status === "recognizing text" && typeof msg.progress === "number") {
+            const pct = Math.round(msg.progress * 100);
+            onProgress?.(`Analyzing Your Receipt... (${pct}%)`);
+          }
+        },
+      });
+    } catch (langErr) {
+      if (requestedLang !== "eng") {
+        worker = await createWorker("eng", 1, {
+          logger: (msg) => {
+            if (msg?.status === "recognizing text" && typeof msg.progress === "number") {
+              const pct = Math.round(msg.progress * 100);
+              onProgress?.(`Analyzing Your Receipt... (${pct}%)`);
+            }
+          },
+        });
+      } else {
+        throw langErr;
+      }
+    }
 
     try {
-      const result = await worker.recognize(ocrCanvas);
-      ocrText = (result?.data?.text || "").trim();
+      await worker.setParameters({
+        tessedit_pageseg_mode: "6",
+        preserve_interword_spaces: "1",
+        user_defined_dpi: "300",
+      });
+      const pass1 = await worker.recognize(ocrCanvas);
+      let bestText = (pass1?.data?.text || "").trim();
+      let bestScore = scoreOcrCandidate(bestText);
+
+      // Multi-pass fallback for tabular receipts, dark-mode bills, or fragmented prints
+      const needsRetry = bestText.length < 30 || !/\d/.test(bestText);
+      if (needsRetry) {
+        onProgress?.("Re-checking receipt layout for small text...");
+        await worker.setParameters({
+          tessedit_pageseg_mode: "4",
+          preserve_interword_spaces: "1",
+          user_defined_dpi: "300",
+        });
+        const pass2 = await worker.recognize(ocrCanvas);
+        const text2 = (pass2?.data?.text || "").trim();
+        if (scoreOcrCandidate(text2) > bestScore) {
+          bestText = text2;
+          bestScore = scoreOcrCandidate(text2);
+        }
+
+        if (bestText.length < 25 && quality.autoCropped) {
+          const fullOcrCanvas = enhanceCanvasForOcr(orientedCanvas);
+          await worker.setParameters({
+            tessedit_pageseg_mode: "6",
+            preserve_interword_spaces: "1",
+            user_defined_dpi: "300",
+          });
+          const pass3 = await worker.recognize(fullOcrCanvas);
+          const text3 = (pass3?.data?.text || "").trim();
+          if (scoreOcrCandidate(text3) > bestScore) {
+            bestText = text3;
+          }
+        }
+      }
+
+      ocrText = bestText;
     } finally {
       await worker.terminate();
     }
@@ -212,7 +325,9 @@ export async function runReceiptOcrAndQr({
     ocrText,
     qrPayload,
     previewDataUrl,
+    orientedPreviewDataUrl,
     pngBlob,
+    quality,
   };
 }
 

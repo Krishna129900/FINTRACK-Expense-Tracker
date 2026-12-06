@@ -18,6 +18,7 @@ from app.services.receipt_parser import (
 from app.services.receipt_security import (
     MAX_RECEIPT_FILE_BYTES,
     ReceiptSecurityError,
+    estimate_image_blur_score,
     fetch_safe_receipt_url,
     redact_payment_secrets,
     sanitize_uploaded_image_bytes,
@@ -81,6 +82,39 @@ def _merge_qr_and_ocr(ocr_parsed: dict, qr_parsed: dict) -> dict:
     return merged
 
 
+def _apply_capture_quality_diagnostics(
+    parsed: dict,
+    is_blurry: bool = False,
+    partially_visible: bool = False,
+    blur_score: float | None = None,
+) -> dict:
+    diagnostics = list(parsed.get("diagnostics") or [])
+    if is_blurry or (blur_score is not None and blur_score < 22.0):
+        diagnostics.insert(0, "Receipt image is blurry.")
+        if "Please capture the receipt again." not in diagnostics:
+            diagnostics.append("Please capture the receipt again.")
+        parsed["is_blurry"] = True
+        parsed["confidence"] = "low"
+    if partially_visible:
+        if "Receipt is partially visible." not in diagnostics:
+            diagnostics.insert(0, "Receipt is partially visible.")
+        parsed["partially_visible"] = True
+        if parsed.get("confidence") == "high":
+            parsed["confidence"] = "medium"
+    if blur_score is not None:
+        parsed["blur_score"] = blur_score
+    parsed["diagnostics"] = list(dict.fromkeys(diagnostics))
+    return parsed
+
+
+def _parse_bool_flag(raw) -> bool:
+    if isinstance(raw, bool):
+        return raw
+    if isinstance(raw, str):
+        return raw.strip().lower() in ("true", "1", "yes")
+    return False
+
+
 def _handle_receipt_submission(default_source: str, require_file: bool = False):
     user_id = g.current_user.id
     is_multipart = bool(request.files) or (request.content_type or "").lower().startswith("multipart/form-data")
@@ -90,12 +124,23 @@ def _handle_receipt_submission(default_source: str, require_file: bool = False):
         ocr_text = (request.form.get("ocr_text") or "").strip()
         qr_payload = (request.form.get("qr_payload") or "").strip()
         source_type = (request.form.get("source_type") or default_source).strip().lower()
+        client_blurry = _parse_bool_flag(request.form.get("is_blurry"))
+        client_partial = _parse_bool_flag(request.form.get("partially_visible"))
+        raw_blur = request.form.get("blur_score")
     else:
         payload = request.get_json(silent=True) or {}
         file_obj = None
         ocr_text = (payload.get("ocr_text") or "").strip()
         qr_payload = (payload.get("qr_payload") or "").strip()
         source_type = (payload.get("source_type") or default_source).strip().lower()
+        client_blurry = _parse_bool_flag(payload.get("is_blurry"))
+        client_partial = _parse_bool_flag(payload.get("partially_visible"))
+        raw_blur = payload.get("blur_score")
+
+    try:
+        blur_score = float(raw_blur) if raw_blur not in (None, "") else None
+    except (TypeError, ValueError):
+        blur_score = None
 
     if source_type not in {"camera", "gallery", "link", "qr"}:
         source_type = default_source
@@ -130,6 +175,8 @@ def _handle_receipt_submission(default_source: str, require_file: bool = False):
             clean_bytes, mime, decoded_with_pillow = sanitize_uploaded_image_bytes(
                 raw_bytes, filename
             )
+            if blur_score is None and decoded_with_pillow:
+                blur_score = estimate_image_blur_score(raw_bytes)
             if not ocr_text and not qr_payload:
                 return (
                     jsonify(
@@ -138,6 +185,7 @@ def _handle_receipt_submission(default_source: str, require_file: bool = False):
                             "needs_client_ocr": True,
                             "source_type": source_type,
                             "decoded_with_pillow": decoded_with_pillow,
+                            "blur_score": blur_score,
                             "sanitized_image_data_url": (
                                 to_data_url(clean_bytes, mime) if decoded_with_pillow else None
                             ),
@@ -172,6 +220,12 @@ def _handle_receipt_submission(default_source: str, require_file: bool = False):
         else:
             parsed = parse_receipt_document(ocr_text, source_type=source_type)
 
+    parsed = _apply_capture_quality_diagnostics(
+        parsed,
+        is_blurry=client_blurry,
+        partially_visible=client_partial,
+        blur_score=blur_score,
+    )
     parsed = _attach_duplicates(user_id, parsed)
     return (
         jsonify(

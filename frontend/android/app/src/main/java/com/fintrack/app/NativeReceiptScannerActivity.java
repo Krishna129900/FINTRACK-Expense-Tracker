@@ -13,6 +13,7 @@ import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.util.TypedValue;
 import android.view.Gravity;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.animation.LinearInterpolator;
@@ -26,10 +27,12 @@ import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.camera.core.Camera;
 import androidx.camera.core.CameraSelector;
+import androidx.camera.core.FocusMeteringAction;
 import androidx.camera.core.ImageAnalysis;
 import androidx.camera.core.ImageCapture;
 import androidx.camera.core.ImageCaptureException;
 import androidx.camera.core.ImageProxy;
+import androidx.camera.core.MeteringPoint;
 import androidx.camera.core.Preview;
 import androidx.camera.lifecycle.ProcessCameraProvider;
 import androidx.camera.view.PreviewView;
@@ -46,6 +49,7 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
@@ -62,7 +66,9 @@ public class NativeReceiptScannerActivity extends AppCompatActivity {
     public static final String EXTRA_ERROR_CODE = "error_code";
 
     private static final int REQ_CAMERA_PERM = 9001;
-    private static final int MAX_IMAGE_EDGE = 1800;
+    private static final int MAX_IMAGE_EDGE = 2800;
+    private static final double NATIVE_BLUR_THRESHOLD = 24.0;
+    private static final double NATIVE_LOW_LIGHT_THRESHOLD = 72.0;
 
     private String mode = "camera";
     private boolean darkMode = true;
@@ -75,6 +81,7 @@ public class NativeReceiptScannerActivity extends AppCompatActivity {
     private FrameLayout cameraContainer;
     private FrameLayout previewContainer;
     private ImageView capturedImageView;
+    private TextView previewQualityBanner;
     private View scanLineView;
     private ObjectAnimator scanAnimator;
     private TextView statusLabel;
@@ -188,7 +195,7 @@ public class NativeReceiptScannerActivity extends AppCompatActivity {
         statusLabel.setText(
                 "qr".equals(mode)
                         ? "Point your camera at a UPI, merchant, or invoice QR code"
-                        : "Align the full receipt inside the frame and tap Capture"
+                        : "Place the complete receipt inside the frame • Tap preview to focus"
         );
         statusLabel.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
         statusLabel.setTextColor(mutedText);
@@ -226,8 +233,9 @@ public class NativeReceiptScannerActivity extends AppCompatActivity {
                 )
         );
 
-        // Reticle Frame + Animated Laser Scan Line
-        int reticleSize = "qr".equals(mode) ? dp(230) : dp(280);
+        // Reticle Frame + Animated Laser Scan Line (tall rectangle for receipts, square for QR)
+        int reticleW = "qr".equals(mode) ? dp(230) : dp(270);
+        int reticleH = "qr".equals(mode) ? dp(230) : dp(370);
         FrameLayout reticle = new FrameLayout(this);
         reticle.setBackground(
                 roundedBg(
@@ -238,7 +246,7 @@ public class NativeReceiptScannerActivity extends AppCompatActivity {
                         16
                 )
         );
-        FrameLayout.LayoutParams retLp = new FrameLayout.LayoutParams(reticleSize, reticleSize);
+        FrameLayout.LayoutParams retLp = new FrameLayout.LayoutParams(reticleW, reticleH);
         retLp.gravity = Gravity.CENTER;
         cameraContainer.addView(reticle, retLp);
 
@@ -255,12 +263,44 @@ public class NativeReceiptScannerActivity extends AppCompatActivity {
         lineLp.setMargins(dp(12), dp(8), dp(12), 0);
         reticle.addView(scanLineView, lineLp);
 
-        scanAnimator = ObjectAnimator.ofFloat(scanLineView, "translationY", 0f, reticleSize - dp(20));
+        scanAnimator = ObjectAnimator.ofFloat(scanLineView, "translationY", 0f, reticleH - dp(20));
         scanAnimator.setDuration(1500);
         scanAnimator.setRepeatCount(ValueAnimator.INFINITE);
         scanAnimator.setRepeatMode(ValueAnimator.REVERSE);
         scanAnimator.setInterpolator(new LinearInterpolator());
         scanAnimator.start();
+
+        if (!"qr".equals(mode)) {
+            TextView topTip = new TextView(this);
+            topTip.setText("Place the complete receipt inside the frame.");
+            topTip.setTextColor(Color.WHITE);
+            topTip.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
+            topTip.setGravity(Gravity.CENTER);
+            topTip.setBackground(roundedBg(Color.parseColor("#AA0F172A"), Color.parseColor("#4438BDF8"), 12));
+            topTip.setPadding(dp(12), dp(6), dp(12), dp(6));
+            FrameLayout.LayoutParams topTipLp = new FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT
+            );
+            topTipLp.gravity = Gravity.TOP | Gravity.CENTER_HORIZONTAL;
+            topTipLp.topMargin = dp(12);
+            cameraContainer.addView(topTip, topTipLp);
+
+            TextView bottomTip = new TextView(this);
+            bottomTip.setText("Keep your camera steady.  •  Make sure the receipt is clearly visible.");
+            bottomTip.setTextColor(Color.parseColor("#E2E8F0"));
+            bottomTip.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
+            bottomTip.setGravity(Gravity.CENTER);
+            bottomTip.setBackground(roundedBg(Color.parseColor("#AA0F172A"), 0, 12));
+            bottomTip.setPadding(dp(12), dp(6), dp(12), dp(6));
+            FrameLayout.LayoutParams bottomTipLp = new FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT
+            );
+            bottomTipLp.gravity = Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL;
+            bottomTipLp.bottomMargin = dp(12);
+            cameraContainer.addView(bottomTip, bottomTipLp);
+        }
 
         // Captured Receipt Preview Container (hidden during live camera)
         previewContainer = new FrameLayout(this);
@@ -283,6 +323,21 @@ public class NativeReceiptScannerActivity extends AppCompatActivity {
                         ViewGroup.LayoutParams.MATCH_PARENT
                 )
         );
+
+        previewQualityBanner = new TextView(this);
+        previewQualityBanner.setVisibility(View.GONE);
+        previewQualityBanner.setTextColor(Color.parseColor("#FEF3C7"));
+        previewQualityBanner.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
+        previewQualityBanner.setGravity(Gravity.CENTER);
+        previewQualityBanner.setPadding(dp(12), dp(8), dp(12), dp(8));
+        previewQualityBanner.setBackground(roundedBg(Color.parseColor("#D978350F"), Color.parseColor("#F59E0B"), 12));
+        FrameLayout.LayoutParams warnLp = new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+        );
+        warnLp.gravity = Gravity.TOP;
+        warnLp.setMargins(dp(12), dp(12), dp(12), 0);
+        previewContainer.addView(previewQualityBanner, warnLp);
 
         busySpinner = new ProgressBar(this);
         busySpinner.setVisibility(View.GONE);
@@ -330,11 +385,12 @@ public class NativeReceiptScannerActivity extends AppCompatActivity {
         Button retakeBtn = makePillButton("Retake", cardBg, primaryText, cardBorder);
         retakeBtn.setOnClickListener(v -> {
             recycleCurrentBitmap();
+            if (previewQualityBanner != null) previewQualityBanner.setVisibility(View.GONE);
             previewContainer.setVisibility(View.GONE);
             cameraContainer.setVisibility(View.VISIBLE);
             previewControls.setVisibility(View.GONE);
             cameraControls.setVisibility(View.VISIBLE);
-            statusLabel.setText("Align the full receipt inside the frame and tap Capture");
+            statusLabel.setText("Place the complete receipt inside the frame • Tap preview to focus");
             startCamera();
         });
 
@@ -347,7 +403,7 @@ public class NativeReceiptScannerActivity extends AppCompatActivity {
         rotateBtn.setOnClickListener(v -> rotateCapturedBitmap());
 
         Button processBtn = makePillButton(
-                "Process Receipt",
+                "Confirm & Scan",
                 Color.parseColor("#10B981"),
                 Color.WHITE,
                 0
@@ -421,12 +477,17 @@ public class NativeReceiptScannerActivity extends AppCompatActivity {
 
                 activeCamera = cameraProvider.bindToLifecycle(this, selector, preview, analysis);
             } else {
+                int targetRotation = previewView.getDisplay() != null
+                        ? previewView.getDisplay().getRotation()
+                        : android.view.Surface.ROTATION_0;
                 imageCapture = new ImageCapture.Builder()
-                        .setCaptureMode(ImageCapture.CAPTURE_MODE_MINIMIZE_LATENCY)
+                        .setCaptureMode(ImageCapture.CAPTURE_MODE_MAXIMIZE_QUALITY)
+                        .setTargetRotation(targetRotation)
                         .build();
                 activeCamera = cameraProvider.bindToLifecycle(this, selector, preview, imageCapture);
             }
             cameraRunning = true;
+            configureAutofocusAndTapToFocus();
             boolean hasFlash = activeCamera.getCameraInfo().hasFlashUnit();
             torchButton.setVisibility(hasFlash ? View.VISIBLE : View.GONE);
             torchButton.setText(torchEnabled ? "Flash On" : "Flash");
@@ -438,6 +499,41 @@ public class NativeReceiptScannerActivity extends AppCompatActivity {
                 cancelAndFinish("camera_unavailable");
             }
         }
+    }
+
+    private void configureAutofocusAndTapToFocus() {
+        if (activeCamera == null || previewView == null) return;
+        previewView.post(() -> {
+            try {
+                if (activeCamera == null || !cameraRunning) return;
+                MeteringPoint centerPt = previewView.getMeteringPointFactory()
+                        .createPoint(previewView.getWidth() / 2f, previewView.getHeight() / 2f);
+                FocusMeteringAction centerFocus = new FocusMeteringAction.Builder(
+                        centerPt,
+                        FocusMeteringAction.FLAG_AF | FocusMeteringAction.FLAG_AE
+                ).setAutoCancelDuration(4, TimeUnit.SECONDS).build();
+                activeCamera.getCameraControl().startFocusAndMetering(centerFocus);
+            } catch (Exception ignored) {}
+        });
+
+        previewView.setOnTouchListener((v, event) -> {
+            if (event.getAction() == MotionEvent.ACTION_UP && activeCamera != null && cameraRunning) {
+                try {
+                    MeteringPoint tapPt = previewView.getMeteringPointFactory()
+                            .createPoint(event.getX(), event.getY());
+                    FocusMeteringAction action = new FocusMeteringAction.Builder(
+                            tapPt,
+                            FocusMeteringAction.FLAG_AF | FocusMeteringAction.FLAG_AE
+                    ).setAutoCancelDuration(3, TimeUnit.SECONDS).build();
+                    activeCamera.getCameraControl().startFocusAndMetering(action);
+                    if (!"qr".equals(mode)) {
+                        statusLabel.setText("Focusing on receipt... hold steady and tap Capture Photo");
+                    }
+                } catch (Exception ignored) {}
+                return true;
+            }
+            return true;
+        });
     }
 
     @SuppressWarnings("UnsafeOptInUsageError")
@@ -556,6 +652,36 @@ public class NativeReceiptScannerActivity extends AppCompatActivity {
             currentBitmap = decoded;
             capturedImageView.setImageBitmap(currentBitmap);
 
+            double[] qualityStats = analyzeBitmapQuality(currentBitmap);
+            double blurVariance = qualityStats[0];
+            double meanLuma = qualityStats[1];
+            boolean isBlurry = blurVariance < NATIVE_BLUR_THRESHOLD;
+            boolean isLowLight = meanLuma < NATIVE_LOW_LIGHT_THRESHOLD;
+
+            if (previewQualityBanner != null) {
+                if (isBlurry) {
+                    previewQualityBanner.setBackground(
+                            roundedBg(Color.parseColor("#E678350F"), Color.parseColor("#F59E0B"), 12)
+                    );
+                    previewQualityBanner.setTextColor(Color.parseColor("#FEF3C7"));
+                    previewQualityBanner.setText(
+                            "Receipt appears blurry — tap Retake and hold camera steady for highest accuracy."
+                    );
+                    previewQualityBanner.setVisibility(View.VISIBLE);
+                } else if (isLowLight) {
+                    previewQualityBanner.setBackground(
+                            roundedBg(Color.parseColor("#E61E3A8A"), Color.parseColor("#60A5FA"), 12)
+                    );
+                    previewQualityBanner.setTextColor(Color.parseColor("#DBEAFE"));
+                    previewQualityBanner.setText(
+                            "Dim lighting detected — auto shadow cleanup & contrast boost will be applied."
+                    );
+                    previewQualityBanner.setVisibility(View.VISIBLE);
+                } else {
+                    previewQualityBanner.setVisibility(View.GONE);
+                }
+            }
+
             LinearLayout[] bars = (LinearLayout[]) cameraContainer.getTag();
             LinearLayout cameraControls = bars[0];
             LinearLayout previewControls = bars[1];
@@ -564,11 +690,65 @@ public class NativeReceiptScannerActivity extends AppCompatActivity {
             previewContainer.setVisibility(View.VISIBLE);
             cameraControls.setVisibility(View.GONE);
             previewControls.setVisibility(View.VISIBLE);
-            statusLabel.setText("Review receipt clarity, rotate if needed, then tap Process Receipt");
+            statusLabel.setText(
+                    isBlurry
+                            ? "Image blurry — tap Retake for best accuracy, or Confirm & Scan anyway"
+                            : "Review framing & clarity, then tap Confirm & Scan"
+            );
         } finally {
             busySpinner.setVisibility(View.GONE);
             if (captureButton != null) captureButton.setEnabled(true);
         }
+    }
+
+    private double[] analyzeBitmapQuality(Bitmap bmp) {
+        if (bmp == null || bmp.getWidth() < 16 || bmp.getHeight() < 16) {
+            return new double[] { 0.0, 128.0 };
+        }
+        int maxSide = Math.max(bmp.getWidth(), bmp.getHeight());
+        double scale = Math.min(1.0, 280.0 / maxSide);
+        int sw = Math.max(16, (int) Math.round(bmp.getWidth() * scale));
+        int sh = Math.max(16, (int) Math.round(bmp.getHeight() * scale));
+        Bitmap tiny = Bitmap.createScaledBitmap(bmp, sw, sh, true);
+        int[] pixels = new int[sw * sh];
+        tiny.getPixels(pixels, 0, sw, 0, 0, sw, sh);
+        if (tiny != bmp) {
+            tiny.recycle();
+        }
+
+        double[] luma = new double[sw * sh];
+        double lumaSum = 0.0;
+        for (int i = 0; i < pixels.length; i++) {
+            int p = pixels[i];
+            double y = 0.299 * Color.red(p) + 0.587 * Color.green(p) + 0.114 * Color.blue(p);
+            luma[i] = y;
+            lumaSum += y;
+        }
+        double meanLuma = lumaSum / pixels.length;
+
+        double lapSum = 0.0;
+        double lapSqSum = 0.0;
+        int count = 0;
+        for (int y = 1; y < sh - 1; y++) {
+            int row = y * sw;
+            for (int x = 1; x < sw - 1; x++) {
+                int idx = row + x;
+                double lap = -4.0 * luma[idx]
+                        + luma[idx - 1]
+                        + luma[idx + 1]
+                        + luma[idx - sw]
+                        + luma[idx + sw];
+                lapSum += lap;
+                lapSqSum += lap * lap;
+                count++;
+            }
+        }
+        double variance = 0.0;
+        if (count > 0) {
+            double mean = lapSum / count;
+            variance = (lapSqSum / count) - (mean * mean);
+        }
+        return new double[] { variance, meanLuma };
     }
 
     private void rotateCapturedBitmap() {
@@ -597,7 +777,7 @@ public class NativeReceiptScannerActivity extends AppCompatActivity {
         try {
             File outFile = new File(getCacheDir(), "fintrack_processed_receipt.jpg");
             try (FileOutputStream fos = new FileOutputStream(outFile)) {
-                currentBitmap.compress(Bitmap.CompressFormat.JPEG, 92, fos);
+                currentBitmap.compress(Bitmap.CompressFormat.JPEG, 97, fos);
             }
             stopCameraHardware();
             Intent res = new Intent();

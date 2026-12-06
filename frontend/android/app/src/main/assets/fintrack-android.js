@@ -112,16 +112,19 @@
 
   function mountPickedFileToGallery(file, previewObj) {
     lastPickedMeta = previewObj || { name: file.name, mimeType: file.type, dataUrl: null };
+    var sourceTag = previewObj && previewObj.source ? previewObj.source : "gallery";
     var galleryInput = document.querySelector('input[accept*=".pdf"]');
     if (!galleryInput) {
       var upBtn = findActionButton(["gallery upload", "upload receipt"]);
       if (upBtn) upBtn.click();
       waitForElement('input[accept*=".pdf"]', function (inp) {
+        if (sourceTag === "camera") inp.dataset.ftCaptureSource = "camera";
         dispatchFileToInput(inp, file);
         renderPickedPreviewBar();
       });
       return;
     }
+    if (sourceTag === "camera") galleryInput.dataset.ftCaptureSource = "camera";
     dispatchFileToInput(galleryInput, file);
     renderPickedPreviewBar();
   }
@@ -288,6 +291,7 @@
                   mountPickedFileToGallery(f, {
                     name: f.name,
                     mimeType: f.type,
+                    source: "camera",
                     dataUrl: "data:" + f.type + ";base64," + res.base64,
                   });
                 } else if (res.status === "permission_denied") {

@@ -379,3 +379,108 @@ def test_confirm_saves_updates_summary_and_blocks_duplicates_safely(client):
         json={**payload, "allow_duplicate": True},
     )
     assert override.status_code == 201
+
+
+def test_complex_receipt_math_discount_balance_ocr_glitches_and_categories(client):
+    headers = _register_and_header(client, email="complex@example.com")
+
+    # Section 7 exact prompt receipt: Subtotal 500 + CGST 45 + SGST 45 - Discount 50 = Grand Total 540
+    res = client.post(
+        "/api/transactions/receipt/scan",
+        headers=headers,
+        json={
+            "source_type": "camera",
+            "ocr_text": (
+                "ABC Restaurant\n"
+                "Date: 06-12-2026\n"
+                "Subtotal: ₹500\n"
+                "CGST: ₹45\n"
+                "SGST: ₹45\n"
+                "Discount: ₹50\n"
+                "Grand Total: ?540\n"
+                "Balance Due: ₹0.00\n"
+                "Paid via UPI"
+            ),
+        },
+    ).get_json()["receipt"]
+    assert res["amount"] == 540.0
+    assert res["subtotal"] == 500.0
+    assert res["gst_amount"] == 90.0
+    assert res["discount"] == 50.0
+    assert res["math_verified"] is True
+    assert res["transaction_type"] == "expense"
+    assert res["category"] == "Food"
+    assert res["field_confidence"]["amount"] == "high"
+
+    # OCR digit confusion (1,250.5O) + Electricity Bill + Freelance + Clothing + Movie + Hotel + Refund
+    samples = [
+        (
+            "BESCOM Electricity Board\nConsumer No: 9912\nDate: 2026-12-03\nUnits Consumed: 210 kWh\nTotal Payable: Rs, 1,250.5O\nNet Banking",
+            "expense",
+            "Bills",
+            1250.5,
+        ),
+        (
+            "PVR Cinemas Multiplex\nMovie Ticket IMAX\nDate: 2026-12-04\nConvenience Fee: Rs 40\nSubtotal: Rs 600\nGrand Total: Rs 640\nUPI",
+            "expense",
+            "Entertainment",
+            640.0,
+        ),
+        (
+            "Taj Hotel Booking\nCheck-in 2026-12-01\nTotal Paid: INR 4,200.00\nCredit Card",
+            "expense",
+            "Travel",
+            4200.0,
+        ),
+        (
+            "FabIndia Clothing Boutique\nApparel & Footwear\nDate: 2026-12-02\nAmount Paid: ₹2,399\nDebit Card",
+            "expense",
+            "Shopping",
+            2399.0,
+        ),
+        (
+            "Upwork Freelancing Payout\nMilestone Payment Credited\nDate: 2026-12-01\nCredited Amount: ₹15,000\nBank Transfer",
+            "income",
+            "Freelancing",
+            15000.0,
+        ),
+        (
+            "Amazon Order Refund\nRefund Processed to Account\nDate: 2026-12-05\nAmount Refunded: ₹899\nUPI",
+            "income",
+            "Other Income",
+            899.0,
+        ),
+    ]
+    for ocr_text, exp_type, exp_cat, exp_amt in samples:
+        out = client.post(
+            "/api/transactions/receipt/scan",
+            headers=headers,
+            json={"ocr_text": ocr_text},
+        ).get_json()["receipt"]
+        assert out["transaction_type"] == exp_type, ocr_text
+        assert out["category"] == exp_cat, ocr_text
+        assert out["amount"] == exp_amt, ocr_text
+
+
+def test_blurry_and_partial_capture_quality_diagnostics(client):
+    headers = _register_and_header(client, email="quality@example.com")
+    res = client.post(
+        "/api/transactions/receipt/scan",
+        headers=headers,
+        json={
+            "source_type": "camera",
+            "ocr_text": "Shop ...",
+            "is_blurry": True,
+            "partially_visible": True,
+            "blur_score": 11.4,
+        },
+    )
+    assert res.status_code == 200
+    r = res.get_json()["receipt"]
+    assert r["confidence"] == "low"
+    assert r["is_blurry"] is True
+    assert r["partially_visible"] is True
+    assert "Receipt image is blurry." in r["diagnostics"]
+    assert "Receipt is partially visible." in r["diagnostics"]
+    assert "Amount could not be identified." in r["diagnostics"]
+    assert "Please capture the receipt again." in r["diagnostics"]

@@ -40,12 +40,36 @@ _GRAND_TOTAL_LABELS = (
     "amount debited",
     "total amount",
     "net amount",
-    "total due",
-    "balance paid",
+    "कुल राशि",
+    "देय राशि",
+    "कुल योग",
 )
-_SUBTOTAL_LABELS = ("sub total", "subtotal", "taxable amount", "taxable value", "item total")
+_SUBTOTAL_LABELS = ("sub total", "subtotal", "taxable amount", "taxable value", "item total", "total before tax")
 _TAX_LABELS = ("cgst", "sgst", "igst", "utgst", "gst", "vat", "service tax", "tax")
-_TIP_LABELS = ("tip", "gratuity", "delivery fee", "packaging", "convenience fee")
+_TIP_LABELS = (
+    "service charge",
+    "delivery charge",
+    "delivery fee",
+    "packing charge",
+    "packaging",
+    "handling fee",
+    "platform fee",
+    "convenience fee",
+    "tip",
+    "gratuity",
+    "surcharge",
+)
+_DISCOUNT_LABELS = ("discount", "promo", "coupon", "savings", "rebate", "less:", "total saved", "छूट")
+_BALANCE_NOISE_LABELS = (
+    "balance due",
+    "remaining balance",
+    "cash tendered",
+    "amount tendered",
+    "change due",
+    "change returned",
+    "round off",
+    "rounding",
+)
 
 _AMOUNT_RE = re.compile(
     r"(?:₹|INR|Rs\.?|USD|\$|EUR|€|GBP|£)?\s*([0-9]{1,3}(?:,[0-9]{2,3})*(?:\.[0-9]{1,2})?|[0-9]+(?:\.[0-9]{1,2})?)\b"
@@ -103,6 +127,8 @@ _EXPENSE_CATEGORY_KEYWORDS = {
         "dinner",
         "beverages",
         "food",
+        "रेस्टोरेंट",
+        "भोजन",
     ),
     "Shopping": (
         "grocery",
@@ -121,6 +147,13 @@ _EXPENSE_CATEGORY_KEYWORDS = {
         "retail",
         "apparel",
         "fashion",
+        "clothing",
+        "garment",
+        "boutique",
+        "menswear",
+        "womenswear",
+        "footwear",
+        "shoes",
         "amazon",
         "flipkart",
         "myntra",
@@ -129,6 +162,7 @@ _EXPENSE_CATEGORY_KEYWORDS = {
         "mall",
         "shopping",
         "electronics",
+        "किराना",
     ),
     "Transportation": (
         "petrol",
@@ -150,6 +184,8 @@ _EXPENSE_CATEGORY_KEYWORDS = {
         "fastag",
         "parking",
         "ev charging",
+        "पेट्रोल",
+        "ईंधन",
     ),
     "Education": (
         "college fee",
@@ -219,6 +255,11 @@ _EXPENSE_CATEGORY_KEYWORDS = {
     "Bills": (
         "electricity",
         "power bill",
+        "kwh",
+        "units consumed",
+        "meter no",
+        "consumer no",
+        "discom",
         "water bill",
         "gas bill",
         "piped gas",
@@ -238,6 +279,7 @@ _EXPENSE_CATEGORY_KEYWORDS = {
         "mseb",
         "tata power",
         "utility bill",
+        "बिजली",
     ),
     "Travel": (
         "flight",
@@ -277,6 +319,7 @@ _INCOME_CATEGORY_KEYWORDS = {
         "employee id",
         "basic pay",
         "employer",
+        "वेतन",
     ),
     "Freelancing": (
         "freelance",
@@ -298,6 +341,7 @@ _INCOME_CATEGORY_KEYWORDS = {
         "education grant",
         "scholarship credited",
         "scholarship award",
+        "छात्रवृत्ति",
     ),
     "Business": (
         "merchant settlement",
@@ -322,6 +366,7 @@ _INCOME_CATEGORY_KEYWORDS = {
         "payment received",
         "credited to your",
         "received from",
+        "रिफंड",
     ),
 }
 
@@ -444,14 +489,43 @@ _DATE_SUBSTR_RE = re.compile(
 )
 
 
+_OCR_SPACE_THOUSANDS_RE = re.compile(
+    r"(?i)((?:₹|inr|rs\.?|total|amount|payable|paid|subtotal|grand)\s*[:\-]?\s*)([1-9][0-9]{0,2})\s+([0-9]{3}(?:\.[0-9]{2})?)\b"
+)
+
+
+def _normalize_ocr_text(raw_text: str) -> str:
+    """Clean common thermal/camera OCR misreads on currency symbols and digits."""
+    if not raw_text:
+        return ""
+    text = raw_text.replace("\u20b9", "₹").replace("R$", "Rs ").replace("Rs,", "Rs ")
+    # Fix OCR '?' / 'F' directly preceding monetary digits after labels (e.g., "Grand Total: ?540")
+    text = re.sub(
+        r"(?i)((?:total|amount|payable|paid|subtotal|cgst|sgst|gst|discount|balance)\s*[:\-]?\s*)[?F]\s*([0-9])",
+        r"\1₹\2",
+        text,
+    )
+    # Fix uppercase O confused for 0 inside numeric tokens (e.g., "45O.00" -> "450.00", ".5O" -> ".50")
+    text = re.sub(r"(?<=[0-9.])O(?=[0-9.\b])", "0", text)
+    text = re.sub(r"(?<=\b)O(?=\.[0-9]{2}\b)", "0", text)
+    text = _OCR_SPACE_THOUSANDS_RE.sub(r"\1\2,\3", text)
+    return text
+
+
 def _extract_amounts_and_taxes(text: str) -> dict:
-    """Extract final payable total, subtotal, GST/tax, and tip without double-counting."""
-    lines = [line.strip() for line in text.splitlines() if line.strip()]
+    """
+    Extract final payable total, subtotal, GST/tax, discount, and charges
+    with arithmetic consistency validation so intermediate lines never override Grand Total.
+    """
+    normalized = _normalize_ocr_text(text)
+    lines = [line.strip() for line in normalized.splitlines() if line.strip()]
     primary_candidates: list[tuple[int, float]] = []
     subtotal_val: float | None = None
     gst_parts: list[float] = []
     explicit_gst_total: float | None = None
-    tip_val: float | None = None
+    discount_val: float | None = None
+    charges_total: float = 0.0
+    balance_fallback: float | None = None
     numeric_pool: set[float] = set()
 
     for line in lines:
@@ -490,18 +564,27 @@ def _extract_amounts_and_taxes(text: str) -> dict:
                 subtotal_val = line_val
             continue
 
+        if any(lbl in low for lbl in _DISCOUNT_LABELS):
+            if discount_val is None:
+                discount_val = line_val
+            continue
+
         if any(re.search(rf"\b{re.escape(lbl)}\b", low) for lbl in ("cgst", "sgst", "igst", "utgst")):
             gst_parts.extend(found_nums if len(found_nums) <= 2 else [line_val])
             continue
 
         if re.search(r"\b(total\s*gst|gst|service\s*tax|tax)\b", low) and "invoice" not in low and "gstin" not in low:
-            if explicit_gst_total is None and "total amount" not in low and "grand total" not in low:
+            if explicit_gst_total is None and "total amount" not in low and "grand total" not in low and "net payable" not in low:
                 explicit_gst_total = line_val
                 continue
 
         if any(lbl in low for lbl in _TIP_LABELS):
-            if tip_val is None:
-                tip_val = line_val
+            charges_total = round(charges_total + line_val, 2)
+            continue
+
+        if any(lbl in low for lbl in _BALANCE_NOISE_LABELS):
+            if "balance due" in low and line_val >= 1.0 and balance_fallback is None:
+                balance_fallback = line_val
             continue
 
         if any(lbl in low for lbl in _GRAND_TOTAL_LABELS):
@@ -518,17 +601,34 @@ def _extract_amounts_and_taxes(text: str) -> dict:
                     if labeled_amt is not None:
                         break
             picked_val = labeled_amt if labeled_amt is not None else line_val
-            priority = 100 if any(k in low for k in ("grand total", "total payable", "net payable", "net salary", "net pay", "amount paid", "paid amount")) else 85
+            priority = (
+                110
+                if any(
+                    k in low
+                    for k in (
+                        "grand total",
+                        "total payable",
+                        "net payable",
+                        "net salary",
+                        "net pay",
+                        "amount paid",
+                        "paid amount",
+                        "कुल राशि",
+                        "देय राशि",
+                    )
+                )
+                else 90
+            )
             if has_currency:
                 priority += 5
             primary_candidates.append((priority, picked_val))
             continue
 
-        # Standalone "Total: ₹450" or "Total ₹450" or "Amount: ₹450"
-        if re.search(r"\b(total|amount|payable|net|fare|fee|paid|credited|received)\b", low) and not any(
-            bad in low for bad in ("qty", "item", "discount", "savings", "mrp", "before tax")
+        # Standalone "Total: ₹450" or "Amount: ₹450"
+        if re.search(r"(?:\btotal\b|\bamount\b|\bpayable\b|\bnet\b|\bfare\b|\bfee\b|\bpaid\b|\bcredited\b|\breceived\b|कुल|राशि)", low) and not any(
+            bad in low for bad in ("qty", "item", "savings", "mrp", "before tax", "balance")
         ):
-            priority = 65 + (10 if has_currency else 0)
+            priority = 70 + (10 if has_currency else 0)
             primary_candidates.append((priority, line_val))
             continue
 
@@ -541,6 +641,34 @@ def _extract_amounts_and_taxes(text: str) -> dict:
     elif explicit_gst_total is not None:
         gst_amount = round(explicit_gst_total, 2)
 
+    # Arithmetic cross-validation: Subtotal + GST + Service Charges - Discount == Payable Total
+    math_verified = False
+    if subtotal_val is not None:
+        expected_total = round(
+            subtotal_val + (gst_amount or 0.0) + charges_total - (discount_val or 0.0),
+            2,
+        )
+        if expected_total > 0:
+            boosted: list[tuple[int, float]] = []
+            matched_existing = False
+            for prio, cand in primary_candidates:
+                if abs(cand - expected_total) <= 2.0 and prio >= 65:
+                    boosted.append((prio + 60, cand))
+                    matched_existing = True
+                    math_verified = True
+                else:
+                    boosted.append((prio, cand))
+            if not matched_existing:
+                for pool_val in numeric_pool:
+                    if abs(pool_val - expected_total) <= 1.5:
+                        boosted.append((135, pool_val))
+                        math_verified = True
+                        break
+            primary_candidates = boosted
+
+    if not primary_candidates and balance_fallback is not None:
+        primary_candidates.append((50, balance_fallback))
+
     final_amount = None
     if primary_candidates:
         primary_candidates.sort(key=lambda item: (item[0], item[1]), reverse=True)
@@ -550,7 +678,9 @@ def _extract_amounts_and_taxes(text: str) -> dict:
         "amount": final_amount,
         "subtotal": subtotal_val,
         "gst_amount": gst_amount,
-        "tip": tip_val,
+        "discount": discount_val,
+        "tip": round(charges_total, 2) if charges_total > 0 else None,
+        "math_verified": math_verified,
         "numeric_pool": sorted(numeric_pool),
     }
 
@@ -956,39 +1086,65 @@ def _enhance_with_openrouter(redacted_text: str, deterministic: dict, numeric_po
 def _finalize_confidence(result: dict, raw_text: str) -> dict:
     missing: list[str] = []
     review: list[str] = []
+    diagnostics: list[str] = []
 
     if result.get("amount") is None:
         missing.append("amount")
+        diagnostics.append("Amount could not be identified.")
     if not result.get("transaction_date"):
         missing.append("transaction_date")
     if result.get("type_ambiguous") or not result.get("transaction_type"):
         review.append("transaction_type")
     if not result.get("category"):
         review.append("category")
+        diagnostics.append("Transaction category needs confirmation.")
+    elif result.get("category") in ("Other", "Other Income") and not result.get("is_payment_request"):
+        review.append("category")
+        diagnostics.append("Transaction category needs confirmation.")
     if not result.get("payment_method"):
         review.append("payment_method")
     if not result.get("merchant"):
         review.append("merchant")
+        diagnostics.append("Merchant name is unclear.")
 
     if result.get("is_payment_request"):
         review = sorted(set(review + ["transaction_type"]))
 
-    if missing or result.get("type_ambiguous") or len(raw_text.strip()) < 18:
-        confidence = "low" if (len(missing) >= 1 or len(raw_text.strip()) < 18) else "medium"
+    weak_ocr = len(raw_text.strip()) < 18
+    if weak_ocr:
+        diagnostics.append("Please capture the receipt again.")
+
+    if missing or result.get("type_ambiguous") or weak_ocr:
+        confidence = "low" if (len(missing) >= 1 or weak_ocr) else "medium"
     elif review:
         confidence = "medium"
     else:
         confidence = "high"
 
+    field_confidence = {
+        "amount": "low"
+        if result.get("amount") is None
+        else ("high" if result.get("math_verified") or confidence == "high" else "medium"),
+        "merchant": "high" if result.get("merchant") and len(result.get("merchant", "")) >= 3 else "low",
+        "transaction_date": "high" if result.get("transaction_date") else "low",
+        "transaction_type": "low" if result.get("type_ambiguous") or not result.get("transaction_type") else "high",
+        "category": "low"
+        if not result.get("category")
+        else ("medium" if "category" in review else "high"),
+        "payment_method": "high" if result.get("payment_method") else "low",
+    }
+
     result["confidence"] = confidence
+    result["field_confidence"] = field_confidence
     result["missing_fields"] = missing
-    result["review_fields"] = review
+    result["review_fields"] = sorted(set(review))
+    result["diagnostics"] = list(dict.fromkeys(diagnostics))
     return result
 
 
 def parse_receipt_document(raw_text: str, source_type: str = "gallery", enable_ai: bool = True) -> dict:
     """Parse OCR/PDF/HTML receipt text into structured, validated FINTRACK fields."""
-    safe_text = redact_payment_secrets(raw_text or "")
+    safe_text = redact_payment_secrets(_normalize_ocr_text(raw_text or ""))
     amounts_info = _extract_amounts_and_taxes(safe_text)
     iso_date, tx_time = _extract_date_and_time(safe_text)
     ids = _extract_identifiers_and_merchant(safe_text)
@@ -1008,7 +1164,9 @@ def parse_receipt_document(raw_text: str, source_type: str = "gallery", enable_a
         "amount": amounts_info.get("amount"),
         "subtotal": amounts_info.get("subtotal"),
         "gst_amount": amounts_info.get("gst_amount"),
+        "discount": amounts_info.get("discount"),
         "tip": amounts_info.get("tip"),
+        "math_verified": amounts_info.get("math_verified", False),
         "transaction_date": iso_date,
         "transaction_time": tx_time,
         "transaction_type": classification.get("transaction_type"),
