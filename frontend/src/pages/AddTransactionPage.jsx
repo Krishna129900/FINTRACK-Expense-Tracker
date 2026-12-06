@@ -1,17 +1,24 @@
 import { useCallback, useEffect, useState } from "react";
 import { ArrowDownCircle, ArrowRight, ArrowUpCircle, ShieldCheck } from "lucide-react";
 import { Link } from "react-router-dom";
+import SmartReceiptScanner from "../components/SmartReceiptScanner";
 import TransactionForm from "../components/TransactionForm";
 import GlassCard from "../components/ui/GlassCard";
 import PageTransition from "../components/ui/PageTransition";
 import { useAuth } from "../context/AuthContext";
-import { analyticsApi, transactionsApi } from "../services/api";
+import { analyticsApi, receiptScannerApi, transactionsApi } from "../services/api";
 import { formatCurrency, formatDate } from "../utils/formatters";
 
 export default function AddTransactionPage() {
   const { currency } = useAuth();
   const [recent, setRecent] = useState([]);
   const [summary, setSummary] = useState(null);
+
+  const [detectedReceipt, setDetectedReceipt] = useState(null);
+  const [prefillVersion, setPrefillVersion] = useState(0);
+  const [resetSignal, setResetSignal] = useState(0);
+  const [allowDuplicate, setAllowDuplicate] = useState(false);
+  const [duplicateOverrideList, setDuplicateOverrideList] = useState([]);
 
   const loadSnapshot = useCallback(async () => {
     try {
@@ -36,6 +43,62 @@ export default function AddTransactionPage() {
     return () => window.removeEventListener("fintrack:dashboard-refresh", handleRefresh);
   }, [loadSnapshot]);
 
+  const handleReceiptDetected = (receipt) => {
+    setDetectedReceipt(receipt);
+    setAllowDuplicate(false);
+    setDuplicateOverrideList([]);
+    setPrefillVersion((v) => v + 1);
+  };
+
+  const handleChooseAmbiguousType = (chosenType) => {
+    if (!detectedReceipt) return;
+    setDetectedReceipt((prev) => ({
+      ...prev,
+      transaction_type: chosenType,
+      type_ambiguous: false,
+      review_fields: (prev.review_fields || []).filter(
+        (f) => f !== "transaction_type"
+      ),
+    }));
+    setPrefillVersion((v) => v + 1);
+  };
+
+  const handleClearSmart = () => {
+    setDetectedReceipt(null);
+    setAllowDuplicate(false);
+    setDuplicateOverrideList([]);
+    setPrefillVersion(0);
+    setResetSignal((s) => s + 1);
+  };
+
+  const handleConfirmScannedTransaction = async (formPayload) => {
+    try {
+      const res = await receiptScannerApi.confirm({
+        ...formPayload,
+        merchant: formPayload.merchant || detectedReceipt?.merchant || "",
+        invoice_number: detectedReceipt?.invoice_number || "",
+        transaction_reference: detectedReceipt?.transaction_reference || "",
+        transaction_time: detectedReceipt?.transaction_time || "",
+        gst_amount: detectedReceipt?.gst_amount ?? null,
+        source_type: detectedReceipt?.source_type || "gallery",
+        confidence: detectedReceipt?.confidence || "medium",
+        allow_duplicate: allowDuplicate,
+      });
+      window.dispatchEvent(new CustomEvent("fintrack:dashboard-refresh"));
+      return res;
+    } catch (err) {
+      if (err?.status === 409 && err?.data?.potential_duplicates) {
+        setDuplicateOverrideList(err.data.potential_duplicates);
+      }
+      throw err;
+    }
+  };
+
+  const handleTransactionSuccess = () => {
+    loadSnapshot();
+    window.dispatchEvent(new CustomEvent("fintrack:dashboard-refresh"));
+  };
+
   return (
     <PageTransition className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -57,8 +120,37 @@ export default function AddTransactionPage() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <GlassCard className="lg:col-span-7 p-6 sm:p-8">
-          <TransactionForm onSuccess={loadSnapshot} />
+        <GlassCard className="lg:col-span-7 p-6 sm:p-8 space-y-6">
+          <SmartReceiptScanner
+            currency={currency}
+            detectedReceipt={detectedReceipt}
+            onReceiptDetected={handleReceiptDetected}
+            onChooseAmbiguousType={handleChooseAmbiguousType}
+            allowDuplicate={allowDuplicate}
+            onToggleAllowDuplicate={setAllowDuplicate}
+            duplicateOverrideList={duplicateOverrideList}
+            onClearReceipt={handleClearSmart}
+          />
+
+          <div className="flex items-center gap-3" aria-hidden="true">
+            <div className="flex-1 border-t border-slate-200/80 dark:border-slate-700/60" />
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+              {detectedReceipt ? "Review & Edit Before Confirming" : "Or Enter Manually"}
+            </span>
+            <div className="flex-1 border-t border-slate-200/80 dark:border-slate-700/60" />
+          </div>
+
+          <TransactionForm
+            onSuccess={handleTransactionSuccess}
+            prefillData={detectedReceipt}
+            prefillVersion={prefillVersion}
+            resetSignal={resetSignal}
+            submitLabel="Confirm & Add Transaction"
+            onConfirmSubmit={handleConfirmScannedTransaction}
+            highlightedFields={detectedReceipt?.review_fields || []}
+            missingFields={detectedReceipt?.missing_fields || []}
+            onClearSmart={handleClearSmart}
+          />
         </GlassCard>
 
         <div className="lg:col-span-5 space-y-5">

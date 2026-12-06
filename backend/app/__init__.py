@@ -8,6 +8,7 @@ from app.routes.budgets import budgets_bp
 from app.routes.chatbot import chatbot_bp
 from app.routes.notifications import notifications_bp
 from app.routes.profile import profile_bp
+from app.routes.receipts import receipts_bp
 from app.routes.reports import reports_bp
 from app.routes.transactions import transactions_bp
 from config import Config
@@ -34,6 +35,7 @@ def create_app(config_class=Config) -> Flask:
     app.register_blueprint(profile_bp)
     app.register_blueprint(notifications_bp)
     app.register_blueprint(chatbot_bp)
+    app.register_blueprint(receipts_bp)
 
     @app.route("/api/health", methods=["GET"])
     def health():

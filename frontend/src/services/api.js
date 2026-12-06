@@ -26,8 +26,10 @@ function buildQuery(params = {}) {
 
 async function apiRequest(path, options = {}) {
   const token = getStoredToken();
+  const isFormData =
+    typeof FormData !== "undefined" && options.body instanceof FormData;
   const headers = {
-    ...(options.body ? { "Content-Type": "application/json" } : {}),
+    ...(options.body && !isFormData ? { "Content-Type": "application/json" } : {}),
     ...(token ? { Authorization: `Bearer ${token}` } : {}),
     ...(options.headers || {}),
   };
@@ -220,5 +222,41 @@ export const finGApi = {
   clearAllSessions: () =>
     apiRequest("/api/fin-g/sessions", {
       method: "DELETE",
+    }),
+};
+
+export const receiptScannerApi = {
+  status: () => apiRequest("/api/transactions/receipt/status"),
+  scan: (payload) => {
+    if (payload instanceof FormData) {
+      return apiRequest("/api/transactions/receipt/scan", {
+        method: "POST",
+        body: payload,
+      });
+    }
+    return apiRequest("/api/transactions/receipt/scan", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  },
+  upload: (formData) =>
+    apiRequest("/api/transactions/receipt/upload", {
+      method: "POST",
+      body: formData,
+    }),
+  processLink: (payload) =>
+    apiRequest("/api/transactions/receipt/process-link", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  scanQr: (payload) =>
+    apiRequest("/api/transactions/receipt/scan-qr", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  confirm: (payload) =>
+    apiRequest("/api/transactions/receipt/confirm", {
+      method: "POST",
+      body: JSON.stringify(payload),
     }),
 };

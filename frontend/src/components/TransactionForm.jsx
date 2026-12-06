@@ -16,8 +16,17 @@ export default function TransactionForm({
   defaultType = "expense",
   onSuccess,
   onCancel,
+  prefillData = null,
+  prefillVersion = 0,
+  resetSignal = 0,
+  submitLabel = null,
+  onConfirmSubmit = null,
+  highlightedFields = [],
+  missingFields = [],
+  onClearSmart = null,
 }) {
   const isEditing = Boolean(initialData?.id);
+  const isSmartPrefilled = Boolean(!isEditing && prefillVersion > 0 && prefillData);
   const shouldReduceMotion = useReducedMotion();
   const { showToast } = useToast();
   const { refreshNotifications } = useNotifications();
@@ -32,6 +41,7 @@ export default function TransactionForm({
     initialData?.category ||
       (defaultType === "income" ? INCOME_CATEGORIES[0] : EXPENSE_CATEGORIES[0])
   );
+  const [merchant, setMerchant] = useState(initialData?.merchant || "");
   const [description, setDescription] = useState(initialData?.description || "");
   const [transactionDate, setTransactionDate] = useState(
     initialData?.transaction_date || getTodayISO()
@@ -48,6 +58,59 @@ export default function TransactionForm({
     txType === "income" ? INCOME_CATEGORIES : EXPENSE_CATEGORIES;
 
   useEffect(() => {
+    if (!prefillVersion || !prefillData) return;
+    setErrors({});
+    setServerError("");
+
+    const nextType =
+      prefillData.transaction_type === "income" ||
+      prefillData.transaction_type === "expense"
+        ? prefillData.transaction_type
+        : "";
+    setTxType(nextType);
+    setAmount(
+      prefillData.amount !== null && prefillData.amount !== undefined
+        ? String(prefillData.amount)
+        : ""
+    );
+
+    const allowedCats =
+      nextType === "income" ? INCOME_CATEGORIES : EXPENSE_CATEGORIES;
+    if (prefillData.category && allowedCats.includes(prefillData.category)) {
+      setCategory(prefillData.category);
+    } else if (nextType) {
+      setCategory(allowedCats[0]);
+    } else {
+      setCategory("");
+    }
+
+    setMerchant(prefillData.merchant || "");
+    setDescription(prefillData.description || "");
+    setTransactionDate(prefillData.transaction_date || "");
+    setPaymentMethod(
+      prefillData.payment_method && PAYMENT_METHODS.includes(prefillData.payment_method)
+        ? prefillData.payment_method
+        : ""
+    );
+  }, [prefillVersion, prefillData]);
+
+  useEffect(() => {
+    if (!resetSignal || isEditing) return;
+    setErrors({});
+    setServerError("");
+    setTxType(defaultType);
+    setAmount("");
+    setCategory(
+      defaultType === "income" ? INCOME_CATEGORIES[0] : EXPENSE_CATEGORIES[0]
+    );
+    setMerchant("");
+    setDescription("");
+    setTransactionDate(getTodayISO());
+    setPaymentMethod(PAYMENT_METHODS[0]);
+  }, [resetSignal, isEditing, defaultType]);
+
+  useEffect(() => {
+    if (!txType) return;
     if (!availableCategories.includes(category)) {
       setCategory(availableCategories[0]);
     }
@@ -55,6 +118,9 @@ export default function TransactionForm({
 
   const validate = () => {
     const next = {};
+    if (txType !== "income" && txType !== "expense") {
+      next.transaction_type = "Please confirm whether this is an Expense or Income.";
+    }
     const num = Number(amount);
     if (!amount || Number.isNaN(num) || num <= 0) {
       next.amount = "Enter a valid amount greater than zero.";
@@ -87,12 +153,15 @@ export default function TransactionForm({
       description: description.trim(),
       transaction_date: transactionDate,
       payment_method: paymentMethod,
+      ...(isSmartPrefilled ? { merchant: merchant.trim() } : {}),
     };
 
     try {
       const res = isEditing
         ? await transactionsApi.update(initialData.id, payload)
-        : await transactionsApi.create(payload);
+        : onConfirmSubmit && isSmartPrefilled
+          ? await onConfirmSubmit(payload)
+          : await transactionsApi.create(payload);
 
       showToast({
         title: isEditing ? "Transaction Updated" : "Transaction Added",
@@ -114,9 +183,13 @@ export default function TransactionForm({
       refreshNotifications();
 
       if (!isEditing) {
+        setTxType(defaultType);
         setAmount("");
+        setMerchant("");
         setDescription("");
         setTransactionDate(getTodayISO());
+        setPaymentMethod(PAYMENT_METHODS[0]);
+        onClearSmart?.();
       }
 
       onSuccess?.(res);
@@ -132,8 +205,15 @@ export default function TransactionForm({
     }
   };
 
-  const inputClass =
-    "w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700/70 bg-slate-50 dark:bg-[#0B1220]/80 text-slate-900 dark:text-white text-sm placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500 transition-all";
+  const isNeedsReview = (field) =>
+    highlightedFields.includes(field) || missingFields.includes(field);
+
+  const getInputClass = (field) =>
+    `w-full px-3.5 py-2.5 rounded-xl border text-slate-900 dark:text-white text-sm placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500 transition-all ${
+      isNeedsReview(field)
+        ? "border-amber-500/70 bg-amber-500/5 dark:bg-amber-500/10"
+        : "border-slate-200 dark:border-slate-700/70 bg-slate-50 dark:bg-[#0B1220]/80"
+    }`;
 
   return (
     <form onSubmit={handleSubmit} className="space-y-5" noValidate>
@@ -146,7 +226,12 @@ export default function TransactionForm({
       {/* Transaction Type Switcher */}
       <div>
         <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">
-          Transaction Type
+          Transaction Type{" "}
+          {isSmartPrefilled && isNeedsReview("transaction_type") && (
+            <span className="text-amber-500 font-medium normal-case">
+              (Confirm Income or Expense)
+            </span>
+          )}
         </label>
         <div className="grid grid-cols-2 gap-3">
           <button
@@ -155,7 +240,9 @@ export default function TransactionForm({
             className={`flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl border text-sm font-semibold transition-all ${
               txType === "expense"
                 ? "border-rose-500/60 bg-rose-500/15 text-rose-600 dark:text-rose-400 shadow-sm"
-                : "border-slate-200 dark:border-slate-700/70 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/60"
+                : isSmartPrefilled && isNeedsReview("transaction_type")
+                  ? "border-amber-500/60 bg-amber-500/5 text-slate-700 dark:text-slate-300 hover:bg-rose-500/10"
+                  : "border-slate-200 dark:border-slate-700/70 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/60"
             }`}
           >
             <ArrowUpCircle className="w-4 h-4" />
@@ -167,13 +254,18 @@ export default function TransactionForm({
             className={`flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl border text-sm font-semibold transition-all ${
               txType === "income"
                 ? "border-emerald-500/60 bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 shadow-sm"
-                : "border-slate-200 dark:border-slate-700/70 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/60"
+                : isSmartPrefilled && isNeedsReview("transaction_type")
+                  ? "border-amber-500/60 bg-amber-500/5 text-slate-700 dark:text-slate-300 hover:bg-emerald-500/10"
+                  : "border-slate-200 dark:border-slate-700/70 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/60"
             }`}
           >
             <ArrowDownCircle className="w-4 h-4" />
             Income
           </button>
         </div>
+        {errors.transaction_type && (
+          <p className="text-xs text-red-500 mt-1">{errors.transaction_type}</p>
+        )}
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -182,7 +274,12 @@ export default function TransactionForm({
             htmlFor="tx-amount"
             className="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5"
           >
-            Amount (₹)
+            Amount (₹){" "}
+            {isSmartPrefilled && isNeedsReview("amount") && (
+              <span className="text-amber-500 font-medium normal-case">
+                (Enter amount)
+              </span>
+            )}
           </label>
           <input
             id="tx-amount"
@@ -192,7 +289,7 @@ export default function TransactionForm({
             placeholder="e.g., 1250"
             value={amount}
             onChange={(e) => setAmount(e.target.value)}
-            className={inputClass}
+            className={getInputClass("amount")}
           />
           {errors.amount && (
             <p className="text-xs text-red-500 mt-1">{errors.amount}</p>
@@ -204,14 +301,24 @@ export default function TransactionForm({
             htmlFor="tx-category"
             className="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5"
           >
-            Category
+            Category{" "}
+            {isSmartPrefilled && isNeedsReview("category") && (
+              <span className="text-amber-500 font-medium normal-case">
+                (Review)
+              </span>
+            )}
           </label>
           <select
             id="tx-category"
             value={category}
             onChange={(e) => setCategory(e.target.value)}
-            className={inputClass}
+            className={getInputClass("category")}
           >
+            {!category && (
+              <option value="" disabled>
+                Select category...
+              </option>
+            )}
             {availableCategories.map((cat) => (
               <option key={cat} value={cat}>
                 {cat}
@@ -223,6 +330,31 @@ export default function TransactionForm({
           )}
         </div>
       </div>
+
+      {isSmartPrefilled && (
+        <div>
+          <label
+            htmlFor="tx-merchant"
+            className="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5"
+          >
+            Merchant / Shop{" "}
+            {isNeedsReview("merchant") && (
+              <span className="text-amber-500 font-medium normal-case">
+                (Optional — verify)
+              </span>
+            )}
+          </label>
+          <input
+            id="tx-merchant"
+            type="text"
+            maxLength={150}
+            placeholder="e.g., ABC Restaurant"
+            value={merchant}
+            onChange={(e) => setMerchant(e.target.value)}
+            className={getInputClass("merchant")}
+          />
+        </div>
+      )}
 
       <div>
         <label
@@ -242,7 +374,7 @@ export default function TransactionForm({
           }
           value={description}
           onChange={(e) => setDescription(e.target.value)}
-          className={inputClass}
+          className={getInputClass("description")}
         />
         {errors.description && (
           <p className="text-xs text-red-500 mt-1">{errors.description}</p>
@@ -251,18 +383,34 @@ export default function TransactionForm({
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
-          <label
-            htmlFor="tx-date"
-            className="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5"
-          >
-            Transaction Date
-          </label>
+          <div className="flex items-center justify-between mb-1.5">
+            <label
+              htmlFor="tx-date"
+              className="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400"
+            >
+              Transaction Date{" "}
+              {isSmartPrefilled && isNeedsReview("transaction_date") && (
+                <span className="text-amber-500 font-medium normal-case">
+                  (Missing)
+                </span>
+              )}
+            </label>
+            {isSmartPrefilled && !transactionDate && (
+              <button
+                type="button"
+                onClick={() => setTransactionDate(getTodayISO())}
+                className="text-[11px] font-semibold text-blue-500 hover:text-blue-400"
+              >
+                Use Today
+              </button>
+            )}
+          </div>
           <input
             id="tx-date"
             type="date"
             value={transactionDate}
             onChange={(e) => setTransactionDate(e.target.value)}
-            className={inputClass}
+            className={getInputClass("transaction_date")}
           />
           {errors.transaction_date && (
             <p className="text-xs text-red-500 mt-1">{errors.transaction_date}</p>
@@ -274,14 +422,24 @@ export default function TransactionForm({
             htmlFor="tx-payment"
             className="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5"
           >
-            Payment Method
+            Payment Method{" "}
+            {isSmartPrefilled && isNeedsReview("payment_method") && (
+              <span className="text-amber-500 font-medium normal-case">
+                (Review)
+              </span>
+            )}
           </label>
           <select
             id="tx-payment"
             value={paymentMethod}
             onChange={(e) => setPaymentMethod(e.target.value)}
-            className={inputClass}
+            className={getInputClass("payment_method")}
           >
+            {!paymentMethod && (
+              <option value="" disabled>
+                Select payment method...
+              </option>
+            )}
             {PAYMENT_METHODS.map((pm) => (
               <option key={pm} value={pm}>
                 {pm}
@@ -313,7 +471,11 @@ export default function TransactionForm({
           className="inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl text-sm font-semibold bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-500 hover:to-emerald-500 text-white shadow-glow-blue transition-all disabled:opacity-60"
         >
           {submitting && <Loader2 className="w-4 h-4 animate-spin" />}
-          {isEditing ? "Save Changes" : "Add Transaction"}
+          {isEditing
+            ? "Save Changes"
+            : isSmartPrefilled && submitLabel
+              ? submitLabel
+              : "Add Transaction"}
         </motion.button>
       </div>
     </form>
