@@ -2,11 +2,11 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 
 export default function FinGMarkdown({ content, isDark }) {
-  const primaryText = isDark ? "text-[#F8FAFC]" : "text-[#0F172A]";
-  const mutedText = isDark ? "text-[#94A3B8]" : "text-[#64748B]";
-  const tableBorder = isDark ? "border-slate-700" : "border-slate-200";
-  const tableHeaderBg = isDark ? "bg-slate-800/80" : "bg-slate-200/70";
-  const rowHover = isDark ? "hover:bg-slate-800/40" : "hover:bg-slate-100/80";
+  const primaryText = isDark ? "text-[#F8FAFC]" : "text-[#101B3C]";
+  const mutedText = isDark ? "text-[#94A3B8]" : "text-[#718096]";
+  const tableBorder = isDark ? "border-white/15" : "border-[#E7EBF3]";
+  const tableHeaderBg = isDark ? "bg-[#16244C]" : "bg-[#F5F7FC]";
+  const rowHover = isDark ? "hover:bg-white/5" : "hover:bg-[#F5F7FC]/80";
 
   return (
     <div className={`text-[13px] leading-relaxed space-y-2 break-words ${primaryText}`}>
@@ -41,7 +41,7 @@ export default function FinGMarkdown({ content, isDark }) {
           li: ({ children }) => <li className="leading-relaxed">{children}</li>,
           blockquote: ({ children }) => (
             <blockquote
-              className={`border-l-2 border-[#10B981] pl-3 italic ${mutedText}`}
+              className={`border-l-2 border-[#13B887] pl-3 italic ${mutedText}`}
             >
               {children}
             </blockquote>
@@ -72,7 +72,7 @@ export default function FinGMarkdown({ content, isDark }) {
           ),
           tr: ({ children }) => <tr className={rowHover}>{children}</tr>,
           code: ({ children }) => (
-            <span className="font-mono font-semibold text-[#10B981]">
+            <span className="font-mono font-semibold text-[#13B887]">
               {children}
             </span>
           ),

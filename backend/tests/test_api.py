@@ -348,3 +348,69 @@ def test_analytics_reports_csv_and_profile(client):
     assert client.get("/api/auth/me", headers=_auth_header(token)).status_code == 401
     # New token works
     assert client.get("/api/auth/me", headers=_auth_header(new_token)).status_code == 200
+
+
+def test_google_auth_config_and_token_verification(client, monkeypatch):
+    # Unconfigured by default -> explicit 503 without faking auth
+    cfg_off = client.get("/api/auth/google/config")
+    assert cfg_off.status_code == 200
+    assert cfg_off.get_json()["configured"] is False
+
+    res_off = client.post("/api/auth/google", json={"credential": "dummy"})
+    assert res_off.status_code == 503
+
+    # Configure client ID via app config and mock Google tokeninfo verification
+    client.application.config["GOOGLE_CLIENT_ID"] = "test-google-client-id.apps.googleusercontent.com"
+    cfg_on = client.get("/api/auth/google/config")
+    assert cfg_on.status_code == 200
+    assert cfg_on.get_json()["configured"] is True
+    assert cfg_on.get_json()["client_id"] == "test-google-client-id.apps.googleusercontent.com"
+
+    class FakeResp:
+        status_code = 200
+        content = b"{}"
+
+        def __init__(self, payload):
+            self._payload = payload
+
+        def json(self):
+            return self._payload
+
+    monkeypatch.setattr(
+        "app.routes.auth.requests.get",
+        lambda url, params=None, timeout=8: FakeResp(
+            {
+                "aud": "test-google-client-id.apps.googleusercontent.com",
+                "iss": "https://accounts.google.com",
+                "email_verified": "true",
+                "email": "priya.google@example.com",
+                "name": "Priya Nair",
+            }
+        ),
+    )
+
+    res_ok = client.post("/api/auth/google", json={"credential": "valid-google-id-token"})
+    assert res_ok.status_code == 201
+    data_ok = res_ok.get_json()
+    assert data_ok["user"]["email"] == "priya.google@example.com"
+    assert data_ok["token"]
+
+    # Subsequent sign-in logs in existing user
+    res_again = client.post("/api/auth/google", json={"credential": "valid-google-id-token"})
+    assert res_again.status_code == 200
+    assert res_again.get_json()["user"]["id"] == data_ok["user"]["id"]
+
+    # Wrong audience rejected
+    monkeypatch.setattr(
+        "app.routes.auth.requests.get",
+        lambda url, params=None, timeout=8: FakeResp(
+            {
+                "aud": "wrong-client-id.apps.googleusercontent.com",
+                "iss": "https://accounts.google.com",
+                "email_verified": "true",
+                "email": "priya.google@example.com",
+            }
+        ),
+    )
+    res_bad_aud = client.post("/api/auth/google", json={"credential": "wrong-aud-token"})
+    assert res_bad_aud.status_code == 401

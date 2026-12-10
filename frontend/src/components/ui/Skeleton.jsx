@@ -4,7 +4,7 @@ export function SkeletonBox({ className = "h-4 w-full" }) {
 
 export function SummaryCardSkeleton() {
   return (
-    <div className="glass-card rounded-2xl p-5 space-y-4">
+    <div className="fintrack-card rounded-2xl p-5 space-y-4">
       <div className="flex items-center justify-between">
         <SkeletonBox className="h-4 w-24" />
         <SkeletonBox className="h-10 w-10 rounded-xl" />
@@ -21,7 +21,7 @@ export function TableSkeleton({ rows = 5 }) {
       {Array.from({ length: rows }).map((_, idx) => (
         <div
           key={idx}
-          className="flex items-center justify-between gap-4 py-2 border-b border-slate-200/50 dark:border-slate-800/60 last:border-0"
+          className="flex items-center justify-between gap-4 py-2 border-b border-[#E7EBF3]/70 dark:border-white/10 last:border-0"
         >
           <SkeletonBox className="h-4 w-16" />
           <SkeletonBox className="h-4 w-40 flex-1" />

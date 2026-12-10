@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Calendar, TrendingUp } from "lucide-react";
 import { useSearchParams } from "react-router-dom";
+import { ILLUSTRATIONS } from "../assets/illustrations";
 import BalanceSavingsAreaChart from "../charts/BalanceSavingsAreaChart";
 import CategoryPieChart from "../charts/CategoryPieChart";
 import IncomeExpenseBarChart from "../charts/IncomeExpenseBarChart";
@@ -20,7 +21,7 @@ const RANGE_OPTIONS = [
   { key: "30d", label: "Last 30 Days" },
   { key: "6m", label: "Last 6 Months" },
   { key: "year", label: "This Year" },
-  { key: "custom", label: "Custom Date Range" },
+  { key: "custom", label: "Custom Range" },
 ];
 
 export default function AnalyticsPage() {
@@ -151,14 +152,23 @@ export default function AnalyticsPage() {
   return (
     <PageTransition className="space-y-6">
       {/* Header & Range Controls */}
-      <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
-            Financial Analytics
-          </h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
-            Interactive spending insights, income comparisons, and savings trends.
-          </p>
+      <GlassCard className="p-5 sm:p-6 flex flex-col xl:flex-row xl:items-center justify-between gap-5">
+        <div className="flex items-center gap-4">
+          <div className="hidden sm:block w-20 h-16 rounded-2xl overflow-hidden border border-[#E7EBF3] bg-[#F5F7FC] shrink-0">
+            <img
+              src={ILLUSTRATIONS.analyticsCharts}
+              alt="Financial analytics illustration"
+              className="w-full h-full object-cover"
+            />
+          </div>
+          <div>
+            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#101B3C] dark:text-white">
+              Financial Analytics
+            </h1>
+            <p className="text-sm text-[#718096] dark:text-slate-400 mt-1">
+              Interactive spending insights, income comparisons, and savings trends.
+            </p>
+          </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -169,15 +179,15 @@ export default function AnalyticsPage() {
               onClick={() => handleSelectRange(opt.key)}
               className={`px-3.5 py-2 rounded-xl text-xs font-semibold transition-all ${
                 range === opt.key
-                  ? "bg-gradient-to-r from-blue-600 to-blue-500 text-white shadow-glow-blue"
-                  : "border border-slate-200 dark:border-slate-700/70 bg-white dark:bg-[#111C2F] text-slate-600 dark:text-slate-300 hover:border-blue-500/40"
+                  ? "bg-[#4361EE] text-white shadow-glow-blue"
+                  : "border border-[#E7EBF3] dark:border-white/15 bg-[#F5F7FC] dark:bg-[#0A1128] text-[#718096] dark:text-slate-300 hover:border-[#4361EE]/50 hover:text-[#101B3C] dark:hover:text-white"
               }`}
             >
               {opt.label}
             </button>
           ))}
         </div>
-      </div>
+      </GlassCard>
 
       {/* Custom Date Range Picker */}
       {range === "custom" && (
@@ -187,30 +197,30 @@ export default function AnalyticsPage() {
             className="flex flex-wrap items-end gap-3"
           >
             <div>
-              <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
+              <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#718096] dark:text-slate-400 mb-1">
                 Start Date
               </label>
               <input
                 type="date"
                 value={customStart}
                 onChange={(e) => setCustomStart(e.target.value)}
-                className="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0B1220] text-sm"
+                className="px-3 py-2 rounded-xl border border-[#E7EBF3] dark:border-white/15 bg-[#F5F7FC] dark:bg-[#0A1128] text-sm text-[#101B3C] dark:text-white"
               />
             </div>
             <div>
-              <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
+              <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#718096] dark:text-slate-400 mb-1">
                 End Date
               </label>
               <input
                 type="date"
                 value={customEnd}
                 onChange={(e) => setCustomEnd(e.target.value)}
-                className="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0B1220] text-sm"
+                className="px-3 py-2 rounded-xl border border-[#E7EBF3] dark:border-white/15 bg-[#F5F7FC] dark:bg-[#0A1128] text-sm text-[#101B3C] dark:text-white"
               />
             </div>
             <button
               type="submit"
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-blue-600 hover:bg-blue-500 text-white"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-[#4361EE] hover:bg-[#3651D4] text-white shadow-glow-blue"
             >
               <Calendar className="w-4 h-4" />
               Apply Range
@@ -221,35 +231,35 @@ export default function AnalyticsPage() {
 
       {/* Period Summary Strip */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <GlassCard className="p-4">
-          <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+        <GlassCard className="p-5">
+          <p className="text-[11px] font-bold uppercase tracking-wider text-[#718096] dark:text-slate-400">
             Period Income
           </p>
-          <p className="text-xl font-extrabold text-emerald-500 mt-1.5">
+          <p className="text-2xl font-extrabold text-[#13B887] mt-1.5">
             <AnimatedNumber value={filtered.income} currency={currency} />
           </p>
         </GlassCard>
-        <GlassCard className="p-4">
-          <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+        <GlassCard className="p-5">
+          <p className="text-[11px] font-bold uppercase tracking-wider text-[#718096] dark:text-slate-400">
             Period Expenses
           </p>
-          <p className="text-xl font-extrabold text-rose-500 mt-1.5">
+          <p className="text-2xl font-extrabold text-rose-500 mt-1.5">
             <AnimatedNumber value={filtered.expenses} currency={currency} />
           </p>
         </GlassCard>
-        <GlassCard className="p-4">
-          <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+        <GlassCard className="p-5">
+          <p className="text-[11px] font-bold uppercase tracking-wider text-[#718096] dark:text-slate-400">
             Period Net Savings
           </p>
-          <p className="text-xl font-extrabold text-blue-500 mt-1.5">
+          <p className="text-2xl font-extrabold text-[#4361EE] mt-1.5">
             <AnimatedNumber value={filtered.net_savings} currency={currency} />
           </p>
         </GlassCard>
-        <GlassCard className="p-4">
-          <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+        <GlassCard className="p-5">
+          <p className="text-[11px] font-bold uppercase tracking-wider text-[#718096] dark:text-slate-400">
             Transactions Analyzed
           </p>
-          <p className="text-xl font-extrabold text-slate-900 dark:text-white mt-1.5 font-mono">
+          <p className="text-2xl font-extrabold text-[#101B3C] dark:text-white mt-1.5 font-mono">
             {filtered.transaction_count}
           </p>
         </GlassCard>
@@ -259,10 +269,10 @@ export default function AnalyticsPage() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <GlassCard className="p-5 sm:p-6 min-w-0">
           <div className="mb-4">
-            <h2 className="text-base font-bold">
-              Category-wise Expense Distribution
+            <h2 className="text-base font-bold text-[#101B3C] dark:text-white">
+              Category-wise Spending
             </h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
+            <p className="text-xs text-[#718096] dark:text-slate-400">
               Share of spending across expense categories
             </p>
           </div>
@@ -279,8 +289,10 @@ export default function AnalyticsPage() {
 
         <GlassCard className="p-5 sm:p-6 min-w-0">
           <div className="mb-4">
-            <h2 className="text-base font-bold">Income vs Expenses</h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
+            <h2 className="text-base font-bold text-[#101B3C] dark:text-white">
+              Income vs Expense
+            </h2>
+            <p className="text-xs text-[#718096] dark:text-slate-400">
               {seriesData?.granularity === "day"
                 ? "Daily cashflow comparison"
                 : "Monthly cashflow comparison"}
@@ -300,8 +312,10 @@ export default function AnalyticsPage() {
 
         <GlassCard className="p-5 sm:p-6 min-w-0">
           <div className="mb-4">
-            <h2 className="text-base font-bold">Spending Trends</h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
+            <h2 className="text-base font-bold text-[#101B3C] dark:text-white">
+              Monthly Expense Trends
+            </h2>
+            <p className="text-xs text-[#718096] dark:text-slate-400">
               Expense trajectory over selected timeframe
             </p>
           </div>
@@ -319,8 +333,10 @@ export default function AnalyticsPage() {
 
         <GlassCard className="p-5 sm:p-6 min-w-0">
           <div className="mb-4">
-            <h2 className="text-base font-bold">Balance & Savings Trends</h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
+            <h2 className="text-base font-bold text-[#101B3C] dark:text-white">
+              Savings Overview &amp; Balance
+            </h2>
+            <p className="text-xs text-[#718096] dark:text-slate-400">
               Running account balance and period savings flow
             </p>
           </div>
@@ -341,16 +357,16 @@ export default function AnalyticsPage() {
       {expenseCats.length > 0 && (
         <GlassCard className="p-5 sm:p-6">
           <div className="flex items-center gap-2 mb-4">
-            <TrendingUp className="w-5 h-5 text-blue-500" />
-            <h2 className="text-base font-bold">
-              Expense Category Breakdown
+            <TrendingUp className="w-5 h-5 text-[#4361EE]" />
+            <h2 className="text-base font-bold text-[#101B3C] dark:text-white">
+              Financial Category Breakdown
             </h2>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
             {expenseCats.map((cat, idx) => (
               <div
                 key={cat.category}
-                className="p-3.5 rounded-xl border border-slate-200/70 dark:border-slate-700/50 bg-slate-50/60 dark:bg-[#0B1220]/50 flex items-center justify-between gap-3"
+                className="p-3.5 rounded-xl border border-[#E7EBF3] dark:border-white/10 bg-[#F5F7FC] dark:bg-[#0A1128]/60 flex items-center justify-between gap-3"
               >
                 <div className="flex items-center gap-2.5 min-w-0">
                   <span
@@ -360,15 +376,15 @@ export default function AnalyticsPage() {
                     }}
                   />
                   <div className="min-w-0">
-                    <p className="text-sm font-semibold truncate">
+                    <p className="text-sm font-bold text-[#101B3C] dark:text-white truncate">
                       {cat.category}
                     </p>
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                    <p className="text-[11px] text-[#718096] dark:text-slate-400">
                       {cat.count} txns • {cat.percentage}%
                     </p>
                   </div>
                 </div>
-                <span className="font-mono text-sm font-bold shrink-0">
+                <span className="font-mono text-sm font-bold text-[#101B3C] dark:text-white shrink-0">
                   {formatCurrency(cat.amount, currency)}
                 </span>
               </div>

@@ -83,6 +83,14 @@ export const authApi = {
       skipAuthEvent: true,
     }),
   me: () => apiRequest("/api/auth/me", { skipAuthEvent: true }),
+  googleConfig: () =>
+    apiRequest("/api/auth/google/config", { skipAuthEvent: true }),
+  googleSignIn: (credential) =>
+    apiRequest("/api/auth/google", {
+      method: "POST",
+      body: JSON.stringify({ credential }),
+      skipAuthEvent: true,
+    }),
 };
 
 export const transactionsApi = {

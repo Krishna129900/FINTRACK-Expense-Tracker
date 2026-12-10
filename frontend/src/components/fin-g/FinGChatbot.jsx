@@ -564,45 +564,45 @@ export default function FinGChatbot() {
     }
   };
 
-  // Explicit Theme Tokens matching Light Mode (#FFFFFF/#F8FAFC/#F1F5F9) & Dark Mode (#111827/#0B1220/#0F172A/#1E293B)
+  // Explicit Theme Tokens matching FINTRACK Design Identity
   const theme = isDark
     ? {
-        windowBg: "bg-[#111827]/95 backdrop-blur-xl",
-        headerBg: "bg-[#0B1220]",
-        chatBg: "bg-[#0F172A]",
-        aiBubble: "bg-[#1E293B] border border-slate-700/60",
-        userBubble: "bg-[#2563EB] text-white",
+        windowBg: "bg-[#101B3C]/95 backdrop-blur-xl",
+        headerBg: "bg-[#0A1128]",
+        chatBg: "bg-[#0D1633]",
+        aiBubble: "bg-[#16244C] border border-white/10",
+        userBubble: "bg-[#4361EE] text-white",
         primaryText: "text-[#F8FAFC]",
         secondaryText: "text-[#94A3B8]",
-        border: "border-slate-700/70",
+        border: "border-white/12",
         cardBg:
-          "bg-[#1E293B]/90 hover:bg-[#1E293B] border-slate-700/70 hover:border-blue-500/60",
-        confirmBg: "bg-[#1E293B] border-blue-500/40",
+          "bg-[#16244C]/90 hover:bg-[#1B2C5C] border-white/12 hover:border-[#4361EE]/60",
+        confirmBg: "bg-[#16244C] border-[#4361EE]/40",
         inputBg:
-          "bg-[#0F172A] border-slate-700/80 text-[#F8FAFC] placeholder:text-[#94A3B8]",
+          "bg-[#0A1128] border-white/15 text-[#F8FAFC] placeholder:text-[#94A3B8]",
         shadow:
-          "shadow-[0_24px_70px_-15px_rgba(2,6,23,0.85),0_0_32px_-8px_rgba(37,99,235,0.28)]",
+          "shadow-[0_24px_70px_-15px_rgba(3,7,20,0.85),0_0_32px_-8px_rgba(67,97,238,0.28)]",
         iconBtn:
-          "text-[#94A3B8] hover:text-[#F8FAFC] hover:bg-slate-800/80",
-        drawerBg: "bg-[#0B1220]/98 border-slate-700/70",
+          "text-[#94A3B8] hover:text-[#F8FAFC] hover:bg-white/10",
+        drawerBg: "bg-[#0A1128]/98 border-white/12",
       }
     : {
         windowBg: "bg-[#FFFFFF]",
         headerBg: "bg-[#FFFFFF]",
-        chatBg: "bg-[#F8FAFC]",
-        aiBubble: "bg-[#F1F5F9] border border-slate-200/80",
-        userBubble: "bg-[#2563EB] text-white",
-        primaryText: "text-[#0F172A]",
-        secondaryText: "text-[#64748B]",
-        border: "border-slate-200",
+        chatBg: "bg-[#F5F7FC]",
+        aiBubble: "bg-[#FFFFFF] border border-[#E7EBF3] shadow-sm",
+        userBubble: "bg-[#4361EE] text-white",
+        primaryText: "text-[#101B3C]",
+        secondaryText: "text-[#718096]",
+        border: "border-[#E7EBF3]",
         cardBg:
-          "bg-[#FFFFFF] hover:bg-slate-50 border-slate-200 hover:border-blue-400 shadow-sm",
-        confirmBg: "bg-[#FFFFFF] border-blue-200 shadow-sm",
+          "bg-[#FFFFFF] hover:bg-[#F5F7FC] border-[#E7EBF3] hover:border-[#4361EE]/60 shadow-sm",
+        confirmBg: "bg-[#FFFFFF] border-[#4361EE]/25 shadow-sm",
         inputBg:
-          "bg-[#F8FAFC] border-slate-200 text-[#0F172A] placeholder:text-[#64748B]",
-        shadow: "shadow-[0_24px_60px_-15px_rgba(15,23,42,0.2)]",
-        iconBtn: "text-[#64748B] hover:text-[#0F172A] hover:bg-slate-100",
-        drawerBg: "bg-[#FFFFFF] border-slate-200",
+          "bg-[#F5F7FC] border-[#E7EBF3] text-[#101B3C] placeholder:text-[#718096]",
+        shadow: "shadow-[0_24px_60px_-15px_rgba(16,27,60,0.22)]",
+        iconBtn: "text-[#718096] hover:text-[#101B3C] hover:bg-[#F5F7FC]",
+        drawerBg: "bg-[#FFFFFF] border-[#E7EBF3]",
       };
 
   const lastAiIndex = (() => {
@@ -626,32 +626,32 @@ export default function FinGChatbot() {
               shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.85, y: 12 }
             }
             transition={{ duration: shouldReduceMotion ? 0 : 0.22 }}
-            className="fixed bottom-5 right-5 z-40"
+            className="fixed bottom-24 lg:bottom-5 right-4 sm:right-5 z-40"
           >
             <motion.button
               type="button"
               onClick={() => setIsOpen(true)}
-              whileHover={shouldReduceMotion ? undefined : { scale: 1.05, y: -2 }}
+              whileHover={shouldReduceMotion ? undefined : { scale: 1.04, y: -2 }}
               whileTap={shouldReduceMotion ? undefined : { scale: 0.96 }}
               aria-label="Open FIN-G AI Assistant"
               data-testid="fin-g-launcher"
               className={`group relative flex items-center gap-3 pl-2.5 pr-4 py-2.5 rounded-2xl border transition-all duration-300 ${
                 isDark
-                  ? "bg-[#111827]/95 border-blue-500/40 text-[#F8FAFC] shadow-[0_12px_35px_-6px_rgba(37,99,235,0.5)]"
-                  : "bg-[#FFFFFF] border-blue-200 text-[#0F172A] shadow-[0_14px_35px_-8px_rgba(37,99,235,0.28)]"
+                  ? "bg-[#101B3C]/95 border-[#4361EE]/40 text-[#F8FAFC] shadow-[0_12px_35px_-6px_rgba(67,97,238,0.5)]"
+                  : "bg-[#FFFFFF] border-[#E7EBF3] text-[#101B3C] shadow-[0_14px_35px_-8px_rgba(16,27,60,0.18)]"
               }`}
             >
               {!shouldReduceMotion && (
-                <span className="pointer-events-none absolute -inset-0.5 rounded-2xl bg-gradient-to-r from-blue-500/30 to-emerald-500/30 blur-md opacity-70 group-hover:opacity-100 transition-opacity -z-10" />
+                <span className="pointer-events-none absolute -inset-0.5 rounded-2xl bg-gradient-to-r from-[#4361EE]/25 to-[#13B887]/25 blur-md opacity-70 group-hover:opacity-100 transition-opacity -z-10" />
               )}
 
-              <div className="relative w-10 h-10 rounded-xl overflow-hidden border border-white/30 bg-[#EAEDF1] shrink-0">
+              <div className="relative w-10 h-10 rounded-xl overflow-hidden border border-[#E7EBF3] dark:border-white/25 bg-[#EAEDF1] shrink-0">
                 <img
                   src={finGLogo}
                   alt="FIN-G Assistant"
                   className="w-full h-full object-cover"
                 />
-                <span className="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-[#10B981] border-2 border-white dark:border-[#111827]" />
+                <span className="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-[#13B887] border-2 border-white dark:border-[#101B3C]" />
               </div>
 
               <div className="text-left leading-tight">
@@ -659,7 +659,7 @@ export default function FinGChatbot() {
                   <span className="text-sm font-extrabold tracking-tight">
                     FIN-G
                   </span>
-                  <Sparkles className="w-3.5 h-3.5 text-[#10B981]" />
+                  <Sparkles className="w-3.5 h-3.5 text-[#13B887]" />
                 </div>
                 <p className={`text-[11px] font-medium ${theme.secondaryText}`}>
                   AI Action Assistant
@@ -667,7 +667,7 @@ export default function FinGChatbot() {
               </div>
 
               {hasUnreadBadge && (
-                <span className="absolute -top-1.5 -right-1.5 w-4 h-4 rounded-full bg-[#10B981] text-white text-[10px] font-bold flex items-center justify-center shadow">
+                <span className="absolute -top-1.5 -right-1.5 w-4 h-4 rounded-full bg-[#13B887] text-white text-[10px] font-bold flex items-center justify-center shadow">
                   1
                 </span>
               )}
@@ -713,7 +713,7 @@ export default function FinGChatbot() {
                   />
                   <span
                     title="FIN-G Online"
-                    className="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-[#10B981] border-2 border-white dark:border-[#0B1220]"
+                    className="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-[#13B887] border-2 border-white dark:border-[#101B3C]"
                   />
                 </div>
                 <div className="min-w-0">
@@ -721,8 +721,8 @@ export default function FinGChatbot() {
                     <h2 className={`text-sm font-extrabold truncate ${theme.primaryText}`}>
                       FIN-G
                     </h2>
-                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-[#10B981]/15 text-[#10B981]">
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#10B981]" />
+                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-[#13B887]/15 text-[#13B887]">
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#13B887]" />
                       Online
                     </span>
                   </div>
@@ -845,7 +845,7 @@ export default function FinGChatbot() {
                       <button
                         type="button"
                         onClick={() => setShowHistory(false)}
-                        className="text-xs font-semibold text-[#2563EB]"
+                        className="text-xs font-semibold text-[#4361EE]"
                       >
                         Back to Chat
                       </button>
@@ -868,7 +868,7 @@ export default function FinGChatbot() {
                             onClick={() => handleLoadSession(s.id)}
                             className={`p-3 rounded-xl border cursor-pointer transition-all flex items-start justify-between gap-2 ${
                               s.id === conversationId
-                                ? "border-[#2563EB] bg-[#2563EB]/10"
+                                ? "border-[#4361EE] bg-[#4361EE]/10"
                                 : theme.cardBg
                             }`}
                           >
@@ -934,7 +934,7 @@ export default function FinGChatbot() {
                         }}
                         className="relative mb-3"
                       >
-                        <div className="absolute -inset-2 rounded-2xl bg-gradient-to-tr from-[#2563EB]/25 to-[#10B981]/25 blur-lg" />
+                        <div className="absolute -inset-2 rounded-2xl bg-gradient-to-tr from-[#4361EE]/25 to-[#13B887]/25 blur-lg" />
                         <div className="relative w-14 h-14 rounded-2xl overflow-hidden border border-white/30 bg-[#EAEDF1] shadow-lg">
                           <img
                             src={finGLogo}
@@ -981,7 +981,7 @@ export default function FinGChatbot() {
                             className={`text-left p-3 rounded-xl border transition-all ${theme.cardBg}`}
                           >
                             <div className="flex items-center gap-2 mb-1">
-                              <div className="w-6 h-6 rounded-lg bg-[#10B981]/15 text-[#10B981] flex items-center justify-center shrink-0">
+                              <div className="w-6 h-6 rounded-lg bg-[#13B887]/15 text-[#13B887] flex items-center justify-center shrink-0">
                                 <Icon className="w-3.5 h-3.5" />
                               </div>
                               <span
@@ -1056,7 +1056,7 @@ export default function FinGChatbot() {
                                 {pending.preview.title}
                               </span>
                               {pending.status === "confirmed" && (
-                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-[#10B981]">
+                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#13B887]/15 text-[#13B887]">
                                   <CheckCircle2 className="w-3 h-3" />
                                   Confirmed
                                 </span>
@@ -1100,7 +1100,7 @@ export default function FinGChatbot() {
                                   className={`flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold text-white shadow transition-all disabled:opacity-60 ${
                                     pending.preview.variant === "danger"
                                       ? "bg-rose-600 hover:bg-rose-500"
-                                      : "bg-[#10B981] hover:bg-emerald-500"
+                                      : "bg-[#13B887] hover:bg-[#109D73]"
                                   }`}
                                 >
                                   {resolvingActionId === pending.action_id && (
@@ -1131,12 +1131,12 @@ export default function FinGChatbot() {
                             <button
                               type="button"
                               onClick={() => handleCopy(msg.id, msg.content)}
-                              className={`inline-flex items-center gap-1 text-[11px] font-medium transition-colors ${theme.secondaryText} hover:text-[#10B981]`}
+                              className={`inline-flex items-center gap-1 text-[11px] font-medium transition-colors ${theme.secondaryText} hover:text-[#13B887]`}
                             >
                               {copiedId === msg.id ? (
                                 <>
-                                  <Check className="w-3 h-3 text-[#10B981]" />
-                                  <span className="text-[#10B981]">Copied</span>
+                                  <Check className="w-3 h-3 text-[#13B887]" />
+                                  <span className="text-[#13B887]">Copied</span>
                                 </>
                               ) : (
                                 <>
@@ -1151,7 +1151,7 @@ export default function FinGChatbot() {
                                 type="button"
                                 disabled={isSending}
                                 onClick={handleRegenerate}
-                                className={`inline-flex items-center gap-1 text-[11px] font-medium transition-colors disabled:opacity-40 ${theme.secondaryText} hover:text-[#2563EB]`}
+                                className={`inline-flex items-center gap-1 text-[11px] font-medium transition-colors disabled:opacity-40 ${theme.secondaryText} hover:text-[#4361EE]`}
                               >
                                 <RotateCcw className="w-3 h-3" />
                                 <span>Regenerate</span>
@@ -1190,7 +1190,7 @@ export default function FinGChatbot() {
                               repeat: Infinity,
                               delay: dot * 0.15,
                             }}
-                            className="w-1.5 h-1.5 rounded-full bg-[#10B981]"
+                            className="w-1.5 h-1.5 rounded-full bg-[#13B887]"
                           />
                         ))}
                       </div>
@@ -1223,7 +1223,7 @@ export default function FinGChatbot() {
                               isRetry: true,
                             })
                           }
-                          className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-[11px] font-semibold bg-[#2563EB] text-white hover:bg-blue-500"
+                          className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-[11px] font-semibold bg-[#4361EE] text-white hover:bg-[#3651D4]"
                         >
                           <RotateCcw className="w-3 h-3" />
                           Retry
@@ -1244,10 +1244,10 @@ export default function FinGChatbot() {
               {/* Voice Status Strip */}
               {(isListening || voiceCapturedHint) && (
                 <div className="flex items-center justify-between gap-2 mb-2 px-1">
-                  <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#10B981]">
+                  <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#13B887]">
                     <span
                       className={`w-2 h-2 rounded-full ${
-                        isListening ? "bg-rose-500 animate-pulse" : "bg-[#10B981]"
+                        isListening ? "bg-rose-500 animate-pulse" : "bg-[#13B887]"
                       }`}
                     />
                     {isListening
@@ -1276,7 +1276,7 @@ export default function FinGChatbot() {
                   onKeyDown={handleKeyDown}
                   placeholder="Ask FIN-G to add, edit, or analyze..."
                   aria-label="Message FIN-G"
-                  className={`flex-1 resize-none rounded-xl border px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#2563EB]/40 focus:border-[#2563EB] transition-colors max-h-28 ${theme.inputBg}`}
+                  className={`flex-1 resize-none rounded-xl border px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#4361EE]/40 focus:border-[#4361EE] transition-colors max-h-28 ${theme.inputBg}`}
                 />
 
                 {/* Voice Command Button */}
@@ -1317,7 +1317,7 @@ export default function FinGChatbot() {
                       : { scale: 0.95 }
                   }
                   aria-label="Send message to FIN-G"
-                  className="p-2.5 rounded-xl bg-[#2563EB] hover:bg-blue-500 text-white shadow-md disabled:opacity-45 disabled:cursor-not-allowed transition-all shrink-0"
+                  className="p-2.5 rounded-xl bg-[#4361EE] hover:bg-[#3651D4] text-white shadow-md disabled:opacity-45 disabled:cursor-not-allowed transition-all shrink-0"
                 >
                   <Send className="w-4 h-4" />
                 </motion.button>

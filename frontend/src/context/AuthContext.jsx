@@ -72,6 +72,16 @@ export function AuthProvider({ children }) {
     [applyUser]
   );
 
+  const loginWithGoogle = useCallback(
+    async (credential) => {
+      const data = await authApi.googleSignIn(credential);
+      setStoredToken(data.token);
+      applyUser(data.user);
+      return data;
+    },
+    [applyUser]
+  );
+
   const logout = useCallback(async () => {
     try {
       await authApi.logout();
@@ -96,6 +106,7 @@ export function AuthProvider({ children }) {
         currency: user?.preferred_currency || "INR",
         login,
         register,
+        loginWithGoogle,
         logout,
         refreshUser: fetchMe,
         updateLocalUser,

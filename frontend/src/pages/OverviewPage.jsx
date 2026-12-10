@@ -6,6 +6,7 @@ import {
   Edit2,
   PiggyBank,
   Plus,
+  QrCode,
   Trash2,
   TrendingUp,
   Wallet,
@@ -45,6 +46,7 @@ export default function OverviewPage() {
   const [budgetsData, setBudgetsData] = useState([]);
 
   const [txModalOpen, setTxModalOpen] = useState(false);
+  const [modalDefaultType, setModalDefaultType] = useState("expense");
   const [editingTx, setEditingTx] = useState(null);
   const [deletingTx, setDeletingTx] = useState(null);
   const [deleteLoading, setDeleteLoading] = useState(false);
@@ -119,32 +121,45 @@ export default function OverviewPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#101B3C] dark:text-white">
             Welcome back, <span className="gradient-text">{firstName}</span>
           </h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
-            Here is your live financial overview calculated from your records.
+          <p className="text-sm text-[#718096] dark:text-slate-400 mt-1">
+            Monthly financial overview calculated live from your records.
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2.5">
           <Link
-            to="/dashboard/budgets"
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold border border-slate-200 dark:border-slate-700/70 bg-white dark:bg-[#111C2F] text-slate-700 dark:text-slate-200 hover:border-blue-500/50 transition-all"
+            to="/dashboard/add-transaction"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold border border-[#E7EBF3] dark:border-white/15 bg-white dark:bg-[#101B3C] text-[#101B3C] dark:text-slate-200 hover:border-[#4361EE]/50 transition-all"
           >
-            <PiggyBank className="w-4 h-4 text-emerald-500" />
-            Manage Budgets
+            <QrCode className="w-4 h-4 text-[#8B78F6]" />
+            Scan Receipt
           </Link>
           <button
             type="button"
             onClick={() => {
               setEditingTx(null);
+              setModalDefaultType("income");
               setTxModalOpen(true);
             }}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-500 hover:to-emerald-500 text-white shadow-glow-blue transition-all"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold border border-[#13B887]/35 bg-[#13B887]/10 text-[#0E946C] dark:text-[#13B887] hover:bg-[#13B887]/15 transition-all"
+          >
+            <ArrowDownCircle className="w-4 h-4" />
+            Add Income
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setEditingTx(null);
+              setModalDefaultType("expense");
+              setTxModalOpen(true);
+            }}
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-[#4361EE] hover:bg-[#3651D4] text-white shadow-glow-blue transition-all"
           >
             <Plus className="w-4 h-4" />
-            Add Transaction
+            Add Expense
           </button>
         </div>
       </div>
@@ -235,18 +250,18 @@ export default function OverviewPage() {
         <GlassCard className="lg:col-span-7 p-5 sm:p-6 min-w-0">
           <div className="flex items-center justify-between gap-2 mb-4">
             <div>
-              <h2 className="text-base font-bold text-slate-900 dark:text-white">
+              <h2 className="text-base font-bold text-[#101B3C] dark:text-white">
                 Income vs Expenses (Last 6 Months)
               </h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
+              <p className="text-xs text-[#718096] dark:text-slate-400">
                 Monthly cashflow comparison from recorded transactions
               </p>
             </div>
             <Link
               to="/dashboard/analytics"
-              className="text-xs font-semibold text-blue-500 hover:text-blue-400 inline-flex items-center gap-1 shrink-0"
+              className="text-xs font-semibold text-[#4361EE] hover:underline inline-flex items-center gap-1 shrink-0"
             >
-              Deep Analytics
+              Analytics
               <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </div>
@@ -265,18 +280,18 @@ export default function OverviewPage() {
         <GlassCard className="lg:col-span-5 p-5 sm:p-6 min-w-0">
           <div className="flex items-center justify-between gap-2 mb-4">
             <div>
-              <h2 className="text-base font-bold text-slate-900 dark:text-white">
-                Expense Breakdown
+              <h2 className="text-base font-bold text-[#101B3C] dark:text-white">
+                Expense Categories
               </h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
+              <p className="text-xs text-[#718096] dark:text-slate-400">
                 Last 30 days by category
               </p>
             </div>
             <Link
               to="/dashboard/reports"
-              className="text-xs font-semibold text-blue-500 hover:text-blue-400 inline-flex items-center gap-1 shrink-0"
+              className="text-xs font-semibold text-[#4361EE] hover:underline inline-flex items-center gap-1 shrink-0"
             >
-              View Report
+              Reports
               <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </div>
@@ -297,16 +312,16 @@ export default function OverviewPage() {
         <GlassCard className="lg:col-span-5 p-5 sm:p-6">
           <div className="flex items-center justify-between gap-2 mb-4">
             <div>
-              <h2 className="text-base font-bold text-slate-900 dark:text-white">
-                Active Monthly Budgets
+              <h2 className="text-base font-bold text-[#101B3C] dark:text-white">
+                Budget Progress
               </h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
+              <p className="text-xs text-[#718096] dark:text-slate-400">
                 Spending progress for the current month
               </p>
             </div>
             <Link
               to="/dashboard/budgets"
-              className="text-xs font-semibold text-blue-500 hover:text-blue-400 inline-flex items-center gap-1"
+              className="text-xs font-semibold text-[#4361EE] hover:underline inline-flex items-center gap-1"
             >
               All Budgets
               <ArrowRight className="w-3.5 h-3.5" />
@@ -318,6 +333,7 @@ export default function OverviewPage() {
           ) : budgetsData.length === 0 ? (
             <EmptyState
               icon={PiggyBank}
+              variant="budgets"
               title="No budgets configured"
               description="Set a monthly or category budget to track utilization and receive smart threshold alerts."
               actionLabel="Set a Budget"
@@ -334,20 +350,20 @@ export default function OverviewPage() {
                     ? "bg-orange-500"
                     : b.status === "warning"
                     ? "bg-amber-500"
-                    : "bg-gradient-to-r from-blue-500 to-emerald-500";
+                    : "bg-gradient-to-r from-[#4361EE] to-[#13B887]";
 
                 return (
                   <div key={b.id} className="space-y-1.5">
                     <div className="flex items-center justify-between text-xs">
-                      <span className="font-semibold text-slate-800 dark:text-slate-200">
+                      <span className="font-bold text-[#101B3C] dark:text-slate-200">
                         {b.category}
                       </span>
-                      <span className="font-mono text-slate-500 dark:text-slate-400">
+                      <span className="font-mono text-[#718096] dark:text-slate-400">
                         {formatCurrency(b.spent, currency)} /{" "}
                         {formatCurrency(b.amount, currency)} ({b.usage_percentage}%)
                       </span>
                     </div>
-                    <div className="h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+                    <div className="h-2.5 rounded-full bg-[#F5F7FC] dark:bg-white/10 overflow-hidden">
                       <div
                         className={`h-full rounded-full transition-all duration-500 ${barColor}`}
                         style={{ width: `${pct}%` }}
@@ -363,16 +379,16 @@ export default function OverviewPage() {
         <GlassCard className="lg:col-span-7 p-5 sm:p-6">
           <div className="flex items-center justify-between gap-2 mb-4">
             <div>
-              <h2 className="text-base font-bold text-slate-900 dark:text-white">
+              <h2 className="text-base font-bold text-[#101B3C] dark:text-white">
                 Recent Transactions
               </h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
+              <p className="text-xs text-[#718096] dark:text-slate-400">
                 Latest 5 income and expense records
               </p>
             </div>
             <Link
               to="/dashboard/transactions"
-              className="text-xs font-semibold text-blue-500 hover:text-blue-400 inline-flex items-center gap-1"
+              className="text-xs font-semibold text-[#4361EE] hover:underline inline-flex items-center gap-1"
             >
               View All
               <ArrowRight className="w-3.5 h-3.5" />
@@ -384,29 +400,31 @@ export default function OverviewPage() {
           ) : recentTx.length === 0 ? (
             <EmptyState
               icon={Wallet}
+              variant="transactions"
               title="No transactions recorded yet"
               description="Add your first income or expense entry to populate your dashboard and analytics."
               actionLabel="Add First Transaction"
               onAction={() => {
                 setEditingTx(null);
+                setModalDefaultType("expense");
                 setTxModalOpen(true);
               }}
             />
           ) : (
-            <div className="divide-y divide-slate-200/70 dark:divide-slate-800/70">
+            <div className="divide-y divide-[#E7EBF3] dark:divide-white/10">
               {recentTx.map((tx) => {
                 const isIncome = tx.transaction_type === "income";
                 return (
                   <div
                     key={tx.id}
-                    className="py-3 flex items-center justify-between gap-3"
+                    className="py-3 flex items-center justify-between gap-3 hover:bg-[#F5F7FC]/70 dark:hover:bg-white/5 -mx-2 px-2 rounded-xl transition-colors"
                   >
                     <div className="flex items-center gap-3 min-w-0">
                       <div
                         className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
                           isIncome
-                            ? "bg-emerald-500/15 text-emerald-500"
-                            : "bg-rose-500/15 text-rose-500"
+                            ? "bg-[#13B887]/12 text-[#13B887]"
+                            : "bg-rose-500/12 text-rose-500"
                         }`}
                       >
                         {isIncome ? (
@@ -416,10 +434,10 @@ export default function OverviewPage() {
                         )}
                       </div>
                       <div className="min-w-0">
-                        <p className="text-sm font-semibold text-slate-900 dark:text-white truncate">
+                        <p className="text-sm font-bold text-[#101B3C] dark:text-white truncate">
                           {tx.description}
                         </p>
-                        <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
+                        <p className="text-xs text-[#718096] dark:text-slate-400 truncate">
                           {tx.category} • {tx.payment_method} •{" "}
                           {formatDate(tx.transaction_date)}
                         </p>
@@ -430,7 +448,7 @@ export default function OverviewPage() {
                       <span
                         className={`font-mono text-sm font-bold ${
                           isIncome
-                            ? "text-emerald-600 dark:text-emerald-400"
+                            ? "text-[#13B887]"
                             : "text-rose-600 dark:text-rose-400"
                         }`}
                       >
@@ -445,7 +463,7 @@ export default function OverviewPage() {
                             setTxModalOpen(true);
                           }}
                           aria-label="Edit transaction"
-                          className="p-1.5 rounded-lg text-slate-400 hover:text-blue-500 hover:bg-blue-500/10 transition-colors"
+                          className="p-1.5 rounded-lg text-[#718096] hover:text-[#4361EE] hover:bg-[#4361EE]/10 transition-colors"
                         >
                           <Edit2 className="w-3.5 h-3.5" />
                         </button>
@@ -453,7 +471,7 @@ export default function OverviewPage() {
                           type="button"
                           onClick={() => setDeletingTx(tx)}
                           aria-label="Delete transaction"
-                          className="p-1.5 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-rose-500/10 transition-colors"
+                          className="p-1.5 rounded-lg text-[#718096] hover:text-rose-500 hover:bg-rose-500/10 transition-colors"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
@@ -469,6 +487,7 @@ export default function OverviewPage() {
 
       <TransactionFormModal
         isOpen={txModalOpen}
+        defaultType={modalDefaultType}
         onClose={() => {
           setTxModalOpen(false);
           setEditingTx(null);

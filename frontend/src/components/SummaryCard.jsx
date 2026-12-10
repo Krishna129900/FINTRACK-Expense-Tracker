@@ -16,32 +16,35 @@ export default function SummaryCard({
 }) {
   const accentStyles = {
     blue: {
-      iconBg: "bg-blue-500/15 border-blue-500/30 text-blue-500 dark:text-blue-400",
-      glow: "from-blue-500/15 to-transparent",
+      iconBg: "bg-[#4361EE]/10 border-[#4361EE]/20 text-[#4361EE]",
+      topBar: "from-[#4361EE] to-[#8B78F6]",
+      glow: "from-[#4361EE]/12 to-transparent",
     },
     green: {
-      iconBg:
-        "bg-emerald-500/15 border-emerald-500/30 text-emerald-500 dark:text-emerald-400",
-      glow: "from-emerald-500/15 to-transparent",
+      iconBg: "bg-[#13B887]/10 border-[#13B887]/20 text-[#13B887]",
+      topBar: "from-[#13B887] to-[#4361EE]",
+      glow: "from-[#13B887]/12 to-transparent",
     },
     red: {
-      iconBg: "bg-rose-500/15 border-rose-500/30 text-rose-500 dark:text-rose-400",
-      glow: "from-rose-500/15 to-transparent",
+      iconBg: "bg-rose-500/10 border-rose-500/20 text-rose-500",
+      topBar: "from-rose-500 to-amber-500",
+      glow: "from-rose-500/10 to-transparent",
     },
     violet: {
-      iconBg:
-        "bg-violet-500/15 border-violet-500/30 text-violet-500 dark:text-violet-400",
-      glow: "from-violet-500/15 to-transparent",
+      iconBg: "bg-[#8B78F6]/12 border-[#8B78F6]/25 text-[#8B78F6]",
+      topBar: "from-[#8B78F6] to-[#4361EE]",
+      glow: "from-[#8B78F6]/12 to-transparent",
     },
   }[accent] || {
-    iconBg: "bg-blue-500/15 border-blue-500/30 text-blue-400",
-    glow: "from-blue-500/15 to-transparent",
+    iconBg: "bg-[#4361EE]/10 border-[#4361EE]/20 text-[#4361EE]",
+    topBar: "from-[#4361EE] to-[#13B887]",
+    glow: "from-[#4361EE]/12 to-transparent",
   };
 
   const renderBadge = () => {
     if (comparisonPct === null || comparisonPct === undefined) {
       return (
-        <span className="inline-flex items-center gap-1 text-xs font-medium text-slate-500 dark:text-slate-400">
+        <span className="inline-flex items-center gap-1 text-xs font-medium text-[#718096] dark:text-slate-400">
           <Minus className="w-3.5 h-3.5" />
           {comparisonLabel || "No prior month data"}
         </span>
@@ -53,10 +56,10 @@ export default function SummaryCard({
     const isGood = inverseTrend ? !isPositive : isPositive;
 
     const pillClass = isZero
-      ? "bg-slate-500/10 text-slate-500 dark:text-slate-400"
+      ? "bg-[#F5F7FC] dark:bg-white/10 text-[#718096] dark:text-slate-300"
       : isGood
-      ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
-      : "bg-rose-500/15 text-rose-600 dark:text-rose-400";
+      ? "bg-[#13B887]/12 text-[#0E946C] dark:text-[#13B887]"
+      : "bg-rose-500/12 text-rose-600 dark:text-rose-400";
 
     return (
       <div className="flex items-center gap-2 flex-wrap">
@@ -73,7 +76,7 @@ export default function SummaryCard({
           {Math.abs(comparisonPct).toFixed(1)}%
         </span>
         {comparisonLabel && (
-          <span className="text-xs text-slate-500 dark:text-slate-400">
+          <span className="text-xs text-[#718096] dark:text-slate-400">
             {comparisonLabel}
           </span>
         )}
@@ -84,15 +87,18 @@ export default function SummaryCard({
   return (
     <GlassCard hover delay={delay} className="relative overflow-hidden p-5">
       <div
+        className={`pointer-events-none absolute top-0 left-0 right-0 h-[3px] bg-gradient-to-r ${accentStyles.topBar} opacity-85`}
+      />
+      <div
         className={`pointer-events-none absolute -top-12 -right-12 w-32 h-32 rounded-full bg-gradient-to-br ${accentStyles.glow} blur-2xl`}
       />
 
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+          <p className="text-[11px] font-bold uppercase tracking-wider text-[#718096] dark:text-slate-400">
             {title}
           </p>
-          <div className="mt-2.5 text-2xl sm:text-[26px] font-extrabold tracking-tight text-slate-900 dark:text-white">
+          <div className="mt-2.5 text-2xl sm:text-[26px] font-extrabold tracking-tight text-[#101B3C] dark:text-white">
             <AnimatedNumber value={amount} currency={currency} />
           </div>
         </div>
@@ -103,10 +109,10 @@ export default function SummaryCard({
         </div>
       </div>
 
-      <div className="mt-4 pt-3 border-t border-slate-200/70 dark:border-slate-700/40 flex flex-col gap-1">
+      <div className="mt-4 pt-3 border-t border-[#E7EBF3] dark:border-white/10 flex flex-col gap-1">
         {renderBadge()}
         {subText && (
-          <p className="text-[11px] text-slate-500 dark:text-slate-400">{subText}</p>
+          <p className="text-[11px] text-[#718096] dark:text-slate-400">{subText}</p>
         )}
       </div>
     </GlassCard>

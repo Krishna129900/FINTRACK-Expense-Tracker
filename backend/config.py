@@ -130,6 +130,10 @@ class Config:
         os.environ.get("CHAT_RATE_LIMIT_WINDOW_SEC", 60)
     )
 
+    # Optional Google OAuth Configuration (never expose client secrets in frontend)
+    GOOGLE_CLIENT_ID = os.environ.get("GOOGLE_CLIENT_ID", "").strip()
+    GOOGLE_ANDROID_CLIENT_ID = os.environ.get("GOOGLE_ANDROID_CLIENT_ID", "").strip()
+
 
 class TestConfig(Config):
     TESTING = True

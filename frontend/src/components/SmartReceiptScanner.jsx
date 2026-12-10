@@ -37,28 +37,28 @@ const ACTION_CARDS = [
     label: "Camera Scan",
     subtitle: "Capture bill or receipt",
     icon: Camera,
-    accent: "from-blue-500/20 to-cyan-500/10 text-blue-500 border-blue-500/30",
+    accent: "from-[#4361EE]/15 to-[#4361EE]/5 text-[#4361EE] border-[#4361EE]/25",
   },
   {
     id: "upload",
     label: "Upload Receipt",
     subtitle: "JPG, PNG, WEBP, HEIC, PDF",
     icon: Upload,
-    accent: "from-emerald-500/20 to-teal-500/10 text-emerald-500 border-emerald-500/30",
+    accent: "from-[#13B887]/15 to-[#13B887]/5 text-[#13B887] border-[#13B887]/25",
   },
   {
     id: "link",
     label: "Paste Link",
     subtitle: "HTTPS invoice or image",
     icon: Link2,
-    accent: "from-violet-500/20 to-indigo-500/10 text-violet-500 border-violet-500/30",
+    accent: "from-[#8B78F6]/15 to-[#8B78F6]/5 text-[#8B78F6] border-[#8B78F6]/25",
   },
   {
     id: "qr",
     label: "Scan QR",
     subtitle: "UPI, invoice, receipt QR",
     icon: QrCode,
-    accent: "from-amber-500/20 to-orange-500/10 text-amber-500 border-amber-500/30",
+    accent: "from-amber-500/15 to-orange-500/5 text-amber-500 border-amber-500/25",
   },
 ];
 
@@ -910,18 +910,18 @@ export default function SmartReceiptScanner({
     <div className="space-y-4">
       {/* Smart Add Header */}
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-600 to-cyan-500 flex items-center justify-center text-white shadow-sm">
+        <div className="flex items-center gap-2.5">
+          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#4361EE] to-[#13B887] flex items-center justify-center text-white shadow-sm">
             <Sparkles className="w-4 h-4" />
           </div>
           <div>
-            <h2 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
+            <h2 className="text-sm font-bold text-[#101B3C] dark:text-white flex items-center gap-2">
               Smart Add Transaction
-              <span className="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20 whitespace-nowrap shrink-0">
+              <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#4361EE]/10 text-[#4361EE] border border-[#4361EE]/20 whitespace-nowrap shrink-0">
                 OCR + QR + AI
               </span>
             </h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
+            <p className="text-xs text-[#718096] dark:text-slate-400">
               Scan receipts, upload invoices, paste HTTPS links, or decode QR codes to auto-fill below.
             </p>
           </div>
@@ -941,7 +941,7 @@ export default function SmartReceiptScanner({
               setErrorMsg("");
               onClearReceipt?.();
             }}
-            className="text-xs font-medium text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200 inline-flex items-center gap-1"
+            className="text-xs font-semibold text-[#718096] hover:text-[#101B3C] dark:text-slate-400 dark:hover:text-white inline-flex items-center gap-1"
           >
             <X className="w-3.5 h-3.5" />
             Reset Scanner
@@ -961,21 +961,21 @@ export default function SmartReceiptScanner({
               whileHover={shouldReduceMotion ? undefined : { y: -2 }}
               whileTap={shouldReduceMotion ? undefined : { scale: 0.98 }}
               onClick={() => handleModeSelect(card.id)}
-              className={`text-left p-3 rounded-xl border transition-all ${
+              className={`text-left p-3.5 rounded-2xl border transition-all ${
                 isSelected
-                  ? "border-blue-500 bg-blue-500/10 dark:bg-blue-500/15 ring-2 ring-blue-500/25"
-                  : "border-slate-200/80 dark:border-slate-700/70 bg-slate-50/70 dark:bg-[#0B1220]/70 hover:border-blue-400/50 hover:bg-slate-100/80 dark:hover:bg-slate-800/60"
+                  ? "border-[#4361EE] bg-[#4361EE]/10 dark:bg-[#4361EE]/15 ring-2 ring-[#4361EE]/20"
+                  : "border-[#E7EBF3] dark:border-white/15 bg-[#F5F7FC] dark:bg-[#0A1128]/70 hover:border-[#4361EE]/50 hover:bg-white dark:hover:bg-[#16244C]"
               }`}
             >
               <div
-                className={`w-8 h-8 rounded-lg bg-gradient-to-br border flex items-center justify-center mb-2 ${card.accent}`}
+                className={`w-9 h-9 rounded-xl bg-gradient-to-br border flex items-center justify-center mb-2.5 ${card.accent}`}
               >
                 <Icon className="w-4 h-4" />
               </div>
-              <p className="text-xs font-bold text-slate-900 dark:text-white leading-tight">
+              <p className="text-xs font-bold text-[#101B3C] dark:text-white leading-tight">
                 {card.label}
               </p>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 leading-tight">
+              <p className="text-[11px] text-[#718096] dark:text-slate-400 mt-0.5 leading-tight">
                 {card.subtitle}
               </p>
             </motion.button>
@@ -1215,16 +1215,16 @@ export default function SmartReceiptScanner({
               onClick={() => galleryInputRef.current?.click()}
               className={`cursor-pointer p-6 rounded-2xl border-2 border-dashed text-center transition-all ${
                 dragOver
-                  ? "border-blue-500 bg-blue-500/10"
-                  : "border-slate-300 dark:border-slate-700 bg-slate-50/70 dark:bg-[#0B1220]/70 hover:border-blue-400"
+                  ? "border-[#4361EE] bg-[#4361EE]/10"
+                  : "border-[#E7EBF3] dark:border-white/15 bg-[#F5F7FC] dark:bg-[#0A1128]/70 hover:border-[#4361EE]/60"
               }`}
             >
-              <Upload className="w-7 h-7 text-blue-500 mx-auto mb-2" />
-              <p className="text-xs font-semibold text-slate-800 dark:text-white">
-                Drag & drop your receipt here, or tap to choose from gallery
+              <Upload className="w-7 h-7 text-[#4361EE] mx-auto mb-2" />
+              <p className="text-xs font-bold text-[#101B3C] dark:text-white">
+                Drag &amp; drop your receipt here, or tap to choose from gallery
               </p>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">
-                Supports JPG, JPEG, PNG, WEBP, HEIC & PDF up to 10 MB
+              <p className="text-[11px] text-[#718096] dark:text-slate-400 mt-1">
+                Supports JPG, JPEG, PNG, WEBP, HEIC &amp; PDF up to 10 MB
               </p>
               <input
                 ref={galleryInputRef}
@@ -1311,11 +1311,11 @@ export default function SmartReceiptScanner({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -6 }}
             onSubmit={handleProcessLink}
-            className="p-4 rounded-2xl border border-slate-200 dark:border-slate-700/70 bg-slate-50/80 dark:bg-[#0B1220]/90 space-y-2.5"
+            className="p-4 rounded-2xl border border-[#E7EBF3] dark:border-white/15 bg-[#F5F7FC] dark:bg-[#0A1128]/90 space-y-2.5"
           >
             <label
               htmlFor="receipt-link-input"
-              className="block text-xs font-semibold text-slate-700 dark:text-slate-300"
+              className="block text-xs font-bold text-[#101B3C] dark:text-slate-200"
             >
               Receipt or Invoice URL (HTTPS only)
             </label>
@@ -1326,12 +1326,12 @@ export default function SmartReceiptScanner({
                 value={receiptUrl}
                 onChange={(e) => setReceiptUrl(e.target.value)}
                 placeholder="Paste your receipt or invoice link here..."
-                className="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#070B14] text-slate-900 dark:text-white text-sm placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/50"
+                className="flex-1 px-3.5 py-2.5 rounded-xl border border-[#E7EBF3] dark:border-white/15 bg-white dark:bg-[#101B3C] text-[#101B3C] dark:text-white text-sm placeholder:text-[#718096] focus:outline-none focus:ring-2 focus:ring-[#4361EE]/40 focus:border-[#4361EE]"
               />
               <button
                 type="submit"
                 disabled={processing}
-                className="px-4 py-2.5 rounded-xl text-xs font-semibold bg-blue-600 hover:bg-blue-500 text-white shrink-0 disabled:opacity-60"
+                className="px-4 py-2.5 rounded-xl text-xs font-bold bg-[#4361EE] hover:bg-[#3651D4] text-white shrink-0 disabled:opacity-60 shadow-glow-blue"
               >
                 Extract Receipt
               </button>
@@ -1427,13 +1427,13 @@ export default function SmartReceiptScanner({
 
       {/* Processing Loading State */}
       {processing && (
-        <div className="p-4 rounded-2xl border border-blue-500/30 bg-blue-500/10 flex items-center gap-3">
-          <Loader2 className="w-5 h-5 text-blue-500 animate-spin shrink-0" />
+        <div className="p-4 rounded-2xl border border-[#4361EE]/30 bg-[#4361EE]/10 flex items-center gap-3">
+          <Loader2 className="w-5 h-5 text-[#4361EE] animate-spin shrink-0" />
           <div>
-            <p className="text-sm font-bold text-slate-900 dark:text-white">
+            <p className="text-sm font-bold text-[#101B3C] dark:text-white">
               Analyzing Your Receipt...
             </p>
-            <p className="text-xs text-slate-600 dark:text-slate-300">
+            <p className="text-xs text-[#718096] dark:text-slate-300">
               {progressText}
             </p>
           </div>
@@ -1445,12 +1445,12 @@ export default function SmartReceiptScanner({
         <motion.div
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
-          className="p-4 rounded-2xl border border-emerald-500/30 bg-emerald-500/5 dark:bg-emerald-500/10 space-y-3"
+          className="p-4 rounded-2xl border border-[#13B887]/35 bg-[#13B887]/5 dark:bg-[#13B887]/10 space-y-3"
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <CheckCircle2 className="w-5 h-5 text-emerald-500 shrink-0" />
-              <span className="text-sm font-bold text-slate-900 dark:text-white">
+              <CheckCircle2 className="w-5 h-5 text-[#13B887] shrink-0" />
+              <span className="text-sm font-bold text-[#101B3C] dark:text-white">
                 Transaction Details Detected!
               </span>
             </div>

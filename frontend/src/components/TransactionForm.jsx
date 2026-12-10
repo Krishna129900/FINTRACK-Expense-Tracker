@@ -253,7 +253,7 @@ export default function TransactionForm({
     const fc = fieldConfidence?.[field];
     if (fc === "high") {
       return (
-        <span className="text-emerald-500 font-medium normal-case">
+        <span className="text-[#13B887] font-medium normal-case">
           (Verified)
         </span>
       );
@@ -262,23 +262,23 @@ export default function TransactionForm({
   };
 
   const getInputClass = (field) =>
-    `w-full px-3.5 py-2.5 rounded-xl border text-slate-900 dark:text-white text-sm placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500 transition-all ${
+    `w-full px-3.5 py-2.5 rounded-xl border text-[#101B3C] dark:text-white text-sm placeholder:text-[#718096]/70 focus:outline-none focus:ring-2 focus:ring-[#4361EE]/40 focus:border-[#4361EE] transition-all ${
       isNeedsReview(field)
         ? "border-amber-500/70 bg-amber-500/5 dark:bg-amber-500/10"
-        : "border-slate-200 dark:border-slate-700/70 bg-slate-50 dark:bg-[#0B1220]/80"
+        : "border-[#E7EBF3] dark:border-white/15 bg-[#F5F7FC] dark:bg-[#0A1128]/90"
     }`;
 
   return (
     <form onSubmit={handleSubmit} className="space-y-5" noValidate>
       {serverError && (
-        <div className="p-3.5 rounded-xl border border-red-500/40 bg-red-500/10 text-red-500 dark:text-red-400 text-sm">
+        <div className="p-3.5 rounded-xl border border-rose-500/40 bg-rose-500/10 text-rose-600 dark:text-rose-400 text-sm">
           {serverError}
         </div>
       )}
 
       {/* Transaction Type Switcher */}
       <div>
-        <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">
+        <label className="block text-xs font-semibold uppercase tracking-wider text-[#718096] dark:text-slate-400 mb-2">
           Transaction Type{" "}
           {renderConfidenceTag("transaction_type", "(Confirm Income or Expense)")}
         </label>
@@ -286,12 +286,12 @@ export default function TransactionForm({
           <button
             type="button"
             onClick={() => setTxType("expense")}
-            className={`flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl border text-sm font-semibold transition-all ${
+            className={`flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl border text-sm font-bold transition-all ${
               txType === "expense"
-                ? "border-rose-500/60 bg-rose-500/15 text-rose-600 dark:text-rose-400 shadow-sm"
+                ? "border-rose-500/60 bg-rose-500/12 text-rose-600 dark:text-rose-400 shadow-sm"
                 : isSmartPrefilled && isNeedsReview("transaction_type")
-                  ? "border-amber-500/60 bg-amber-500/5 text-slate-700 dark:text-slate-300 hover:bg-rose-500/10"
-                  : "border-slate-200 dark:border-slate-700/70 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/60"
+                  ? "border-amber-500/60 bg-amber-500/5 text-[#101B3C] dark:text-slate-300 hover:bg-rose-500/10"
+                  : "border-[#E7EBF3] dark:border-white/15 text-[#718096] dark:text-slate-400 hover:bg-[#F5F7FC] dark:hover:bg-white/10"
             }`}
           >
             <ArrowUpCircle className="w-4 h-4" />
@@ -300,12 +300,12 @@ export default function TransactionForm({
           <button
             type="button"
             onClick={() => setTxType("income")}
-            className={`flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl border text-sm font-semibold transition-all ${
+            className={`flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl border text-sm font-bold transition-all ${
               txType === "income"
-                ? "border-emerald-500/60 bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 shadow-sm"
+                ? "border-[#13B887]/60 bg-[#13B887]/12 text-[#0E946C] dark:text-[#13B887] shadow-sm"
                 : isSmartPrefilled && isNeedsReview("transaction_type")
-                  ? "border-amber-500/60 bg-amber-500/5 text-slate-700 dark:text-slate-300 hover:bg-emerald-500/10"
-                  : "border-slate-200 dark:border-slate-700/70 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/60"
+                  ? "border-amber-500/60 bg-amber-500/5 text-[#101B3C] dark:text-slate-300 hover:bg-[#13B887]/10"
+                  : "border-[#E7EBF3] dark:border-white/15 text-[#718096] dark:text-slate-400 hover:bg-[#F5F7FC] dark:hover:bg-white/10"
             }`}
           >
             <ArrowDownCircle className="w-4 h-4" />
@@ -313,7 +313,7 @@ export default function TransactionForm({
           </button>
         </div>
         {errors.transaction_type && (
-          <p className="text-xs text-red-500 mt-1">{errors.transaction_type}</p>
+          <p className="text-xs text-rose-500 mt-1">{errors.transaction_type}</p>
         )}
       </div>
 
@@ -321,7 +321,7 @@ export default function TransactionForm({
         <div>
           <label
             htmlFor="tx-amount"
-            className="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5"
+            className="block text-xs font-semibold uppercase tracking-wider text-[#718096] dark:text-slate-400 mb-1.5"
           >
             Amount (₹){" "}
             {renderConfidenceTag("amount", "(Review / Enter amount)")}
@@ -337,14 +337,14 @@ export default function TransactionForm({
             className={getInputClass("amount")}
           />
           {errors.amount && (
-            <p className="text-xs text-red-500 mt-1">{errors.amount}</p>
+            <p className="text-xs text-rose-500 mt-1">{errors.amount}</p>
           )}
         </div>
 
         <div>
           <label
             htmlFor="tx-category"
-            className="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5"
+            className="block text-xs font-semibold uppercase tracking-wider text-[#718096] dark:text-slate-400 mb-1.5"
           >
             Category{" "}
             {renderConfidenceTag("category", "(Review)")}
@@ -367,7 +367,7 @@ export default function TransactionForm({
             ))}
           </select>
           {errors.category && (
-            <p className="text-xs text-red-500 mt-1">{errors.category}</p>
+            <p className="text-xs text-rose-500 mt-1">{errors.category}</p>
           )}
         </div>
       </div>
@@ -376,7 +376,7 @@ export default function TransactionForm({
         <div>
           <label
             htmlFor="tx-merchant"
-            className="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5"
+            className="block text-xs font-semibold uppercase tracking-wider text-[#718096] dark:text-slate-400 mb-1.5"
           >
             Merchant / Shop{" "}
             {renderConfidenceTag("merchant", "(Optional — verify)")}
@@ -396,7 +396,7 @@ export default function TransactionForm({
       <div>
         <label
           htmlFor="tx-description"
-          className="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5"
+          className="block text-xs font-semibold uppercase tracking-wider text-[#718096] dark:text-slate-400 mb-1.5"
         >
           Description
         </label>
@@ -407,14 +407,14 @@ export default function TransactionForm({
           placeholder={
             txType === "income"
               ? "e.g., Monthly internship stipend"
-              : "e.g., Groceries & lunch at campus cafe"
+              : "e.g., Groceries & lunch at cafe"
           }
           value={description}
           onChange={(e) => setDescription(e.target.value)}
           className={getInputClass("description")}
         />
         {errors.description && (
-          <p className="text-xs text-red-500 mt-1">{errors.description}</p>
+          <p className="text-xs text-rose-500 mt-1">{errors.description}</p>
         )}
       </div>
 
@@ -423,7 +423,7 @@ export default function TransactionForm({
           <div className="flex items-center justify-between mb-1.5">
             <label
               htmlFor="tx-date"
-              className="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400"
+              className="block text-xs font-semibold uppercase tracking-wider text-[#718096] dark:text-slate-400"
             >
               Transaction Date{" "}
               {renderConfidenceTag("transaction_date", "(Missing / verify)")}
@@ -432,7 +432,7 @@ export default function TransactionForm({
               <button
                 type="button"
                 onClick={() => setTransactionDate(getTodayISO())}
-                className="text-[11px] font-semibold text-blue-500 hover:text-blue-400"
+                className="text-[11px] font-semibold text-[#4361EE] hover:underline"
               >
                 Use Today
               </button>
@@ -446,14 +446,14 @@ export default function TransactionForm({
             className={getInputClass("transaction_date")}
           />
           {errors.transaction_date && (
-            <p className="text-xs text-red-500 mt-1">{errors.transaction_date}</p>
+            <p className="text-xs text-rose-500 mt-1">{errors.transaction_date}</p>
           )}
         </div>
 
         <div>
           <label
             htmlFor="tx-payment"
-            className="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5"
+            className="block text-xs font-semibold uppercase tracking-wider text-[#718096] dark:text-slate-400 mb-1.5"
           >
             Payment Method{" "}
             {renderConfidenceTag("payment_method", "(Review)")}
@@ -476,7 +476,7 @@ export default function TransactionForm({
             ))}
           </select>
           {errors.payment_method && (
-            <p className="text-xs text-red-500 mt-1">{errors.payment_method}</p>
+            <p className="text-xs text-rose-500 mt-1">{errors.payment_method}</p>
           )}
         </div>
       </div>
@@ -487,7 +487,7 @@ export default function TransactionForm({
             type="button"
             onClick={onCancel}
             disabled={submitting}
-            className="px-4 py-2.5 rounded-xl text-sm font-medium border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/60 transition-colors"
+            className="px-4 py-2.5 rounded-xl text-sm font-semibold border border-[#E7EBF3] dark:border-white/15 text-[#101B3C] dark:text-slate-200 hover:bg-[#F5F7FC] dark:hover:bg-white/10 transition-colors"
           >
             Cancel
           </button>
@@ -497,7 +497,7 @@ export default function TransactionForm({
           disabled={submitting}
           whileHover={shouldReduceMotion ? undefined : { scale: 1.01 }}
           whileTap={shouldReduceMotion ? undefined : { scale: 0.99 }}
-          className="inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl text-sm font-semibold bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-500 hover:to-emerald-500 text-white shadow-glow-blue transition-all disabled:opacity-60"
+          className="inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl text-sm font-bold bg-[#4361EE] hover:bg-[#3651D4] text-white shadow-glow-blue transition-all disabled:opacity-60"
         >
           {submitting && <Loader2 className="w-4 h-4 animate-spin" />}
           {isEditing

@@ -6,7 +6,7 @@ const THEME_KEY = "fintrack_theme";
 export function ThemeProvider({ children }) {
   const [theme, setThemeState] = useState(() => {
     const saved = localStorage.getItem(THEME_KEY);
-    return saved === "light" || saved === "dark" ? saved : "dark";
+    return saved === "light" || saved === "dark" ? saved : "light";
   });
 
   useEffect(() => {
@@ -17,6 +17,11 @@ export function ThemeProvider({ children }) {
       root.classList.remove("dark");
     }
     localStorage.setItem(THEME_KEY, theme);
+
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) {
+      metaTheme.setAttribute("content", theme === "dark" ? "#101B3C" : "#F5F7FC");
+    }
   }, [theme]);
 
   const setTheme = useCallback((nextTheme) => {

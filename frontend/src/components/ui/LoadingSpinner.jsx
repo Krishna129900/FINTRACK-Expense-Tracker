@@ -10,9 +10,9 @@ export default function LoadingSpinner({ label = "Loading FINTRACK..." }) {
         <motion.div
           animate={shouldReduceMotion ? undefined : { rotate: 360 }}
           transition={{ duration: 1.4, repeat: Infinity, ease: "linear" }}
-          className="w-16 h-16 rounded-2xl border-2 border-blue-500/20 border-t-blue-500 border-r-emerald-400"
+          className="w-16 h-16 rounded-2xl border-2 border-[#4361EE]/20 border-t-[#4361EE] border-r-[#13B887]"
         />
-        <div className="absolute w-10 h-10 rounded-xl overflow-hidden shadow-glow-blue border border-white/25">
+        <div className="absolute w-10 h-10 rounded-xl overflow-hidden shadow-glow-blue border border-[#E7EBF3] dark:border-white/25 bg-[#EAEDF1]">
           <img
             src={logoMark}
             alt="FINTRACK"
@@ -20,7 +20,7 @@ export default function LoadingSpinner({ label = "Loading FINTRACK..." }) {
           />
         </div>
       </div>
-      <p className="text-sm font-medium text-slate-500 dark:text-slate-400">
+      <p className="text-sm font-medium text-[#718096] dark:text-slate-400">
         {label}
       </p>
     </div>

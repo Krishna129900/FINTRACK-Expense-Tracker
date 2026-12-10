@@ -37,35 +37,35 @@ export const PAYMENT_METHODS = [
 ];
 
 export const CATEGORY_COLORS = {
-  Food: "#3B82F6",
-  Shopping: "#8B5CF6",
-  Transportation: "#06B6D4",
-  Education: "#10B981",
+  Food: "#4361EE",
+  Shopping: "#8B78F6",
+  Transportation: "#0EA5E9",
+  Education: "#13B887",
   Entertainment: "#F59E0B",
   Healthcare: "#EF4444",
   Rent: "#EC4899",
   Bills: "#6366F1",
   Travel: "#14B8A6",
-  Other: "#64748B",
-  Salary: "#10B981",
-  Freelancing: "#3B82F6",
-  Scholarship: "#06B6D4",
-  Business: "#8B5CF6",
+  Other: "#718096",
+  Salary: "#13B887",
+  Freelancing: "#4361EE",
+  Scholarship: "#8B78F6",
+  Business: "#101B3C",
   "Other Income": "#22C55E",
-  "Overall Monthly": "#3B82F6",
+  "Overall Monthly": "#4361EE",
 };
 
 export const CHART_PALETTE = [
-  "#3B82F6",
-  "#10B981",
-  "#8B5CF6",
+  "#4361EE",
+  "#13B887",
+  "#8B78F6",
   "#F59E0B",
-  "#06B6D4",
+  "#0EA5E9",
   "#EC4899",
-  "#6366F1",
+  "#101B3C",
   "#EF4444",
   "#14B8A6",
-  "#64748B",
+  "#718096",
 ];
 
 export function getCategoryColor(category, index = 0) {

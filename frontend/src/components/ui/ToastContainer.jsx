@@ -5,27 +5,27 @@ import { useToast } from "../../context/ToastContext";
 const VARIANT_STYLES = {
   success: {
     icon: CheckCircle2,
-    border: "border-emerald-500/40",
-    iconColor: "text-emerald-400",
-    bg: "bg-emerald-500/10",
+    border: "border-[#13B887]/35",
+    iconColor: "text-[#13B887]",
+    bg: "bg-[#13B887]/12",
   },
   error: {
     icon: XCircle,
-    border: "border-red-500/40",
-    iconColor: "text-red-400",
-    bg: "bg-red-500/10",
+    border: "border-rose-500/35",
+    iconColor: "text-rose-500",
+    bg: "bg-rose-500/12",
   },
   warning: {
     icon: AlertTriangle,
-    border: "border-amber-500/40",
-    iconColor: "text-amber-400",
-    bg: "bg-amber-500/10",
+    border: "border-amber-500/35",
+    iconColor: "text-amber-500",
+    bg: "bg-amber-500/12",
   },
   info: {
     icon: Info,
-    border: "border-blue-500/40",
-    iconColor: "text-blue-400",
-    bg: "bg-blue-500/10",
+    border: "border-[#4361EE]/35",
+    iconColor: "text-[#4361EE]",
+    bg: "bg-[#4361EE]/12",
   },
 };
 
@@ -50,7 +50,7 @@ export default function ToastContainer() {
               initial={
                 shouldReduceMotion
                   ? { opacity: 0 }
-                  : { opacity: 0, y: 20, scale: 0.95 }
+                  : { opacity: 0, y: 18, scale: 0.96 }
               }
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={
@@ -59,19 +59,19 @@ export default function ToastContainer() {
                   : { opacity: 0, x: 40, scale: 0.95 }
               }
               transition={{ duration: shouldReduceMotion ? 0 : 0.22 }}
-              className={`pointer-events-auto flex items-start gap-3 p-4 rounded-2xl border ${style.border} bg-white/95 dark:bg-[#111C2F]/95 backdrop-blur-xl shadow-2xl`}
+              className={`pointer-events-auto flex items-start gap-3 p-4 rounded-2xl border ${style.border} bg-white dark:bg-[#101B3C] shadow-fintrack-lg`}
             >
               <div className={`p-1.5 rounded-xl ${style.bg} shrink-0`}>
                 <Icon className={`w-5 h-5 ${style.iconColor}`} />
               </div>
               <div className="flex-1 min-w-0">
                 {toast.title && (
-                  <p className="text-sm font-semibold text-slate-900 dark:text-white">
+                  <p className="text-sm font-semibold text-[#101B3C] dark:text-white">
                     {toast.title}
                   </p>
                 )}
                 {toast.message && (
-                  <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5 leading-relaxed">
+                  <p className="text-xs text-[#718096] dark:text-slate-300 mt-0.5 leading-relaxed">
                     {toast.message}
                   </p>
                 )}
@@ -80,7 +80,7 @@ export default function ToastContainer() {
                 type="button"
                 onClick={() => dismissToast(toast.id)}
                 aria-label="Dismiss notification"
-                className="p-1 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white transition-colors"
+                className="p-1 rounded-lg text-[#718096] hover:text-[#101B3C] dark:text-slate-400 dark:hover:text-white transition-colors"
               >
                 <X className="w-4 h-4" />
               </button>

@@ -28,14 +28,15 @@ export default function IncomeExpenseBarChart({
     return (
       <EmptyState
         icon={BarChart3}
+        variant="reports"
         title="No income or expense data"
         description="Log transactions to compare income against expenses over time."
       />
     );
   }
 
-  const gridColor = isDark ? "rgba(148,163,184,0.12)" : "rgba(15,23,42,0.08)";
-  const tickColor = isDark ? "#94A3B8" : "#475569";
+  const gridColor = isDark ? "rgba(231,235,243,0.1)" : "#E7EBF3";
+  const tickColor = isDark ? "#94A3B8" : "#718096";
 
   return (
     <div className="w-full min-w-0" style={{ height }}>
@@ -60,7 +61,7 @@ export default function IncomeExpenseBarChart({
             iconType="circle"
             iconSize={8}
             formatter={(value) => (
-              <span className="text-xs text-slate-600 dark:text-slate-300">
+              <span className="text-xs text-[#718096] dark:text-slate-300">
                 {value}
               </span>
             )}
@@ -68,17 +69,17 @@ export default function IncomeExpenseBarChart({
           <Bar
             dataKey="income"
             name="Income"
-            fill="#10B981"
+            fill="#13B887"
             radius={[6, 6, 0, 0]}
-            maxBarSize={36}
+            maxBarSize={34}
             isAnimationActive={!shouldReduceMotion}
           />
           <Bar
             dataKey="expenses"
             name="Expenses"
-            fill="#3B82F6"
+            fill="#4361EE"
             radius={[6, 6, 0, 0]}
-            maxBarSize={36}
+            maxBarSize={34}
             isAnimationActive={!shouldReduceMotion}
           />
         </BarChart>

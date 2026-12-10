@@ -28,14 +28,15 @@ export default function BalanceSavingsAreaChart({
     return (
       <EmptyState
         icon={TrendingUp}
+        variant="reports"
         title="Insufficient trend data"
         description="Add transactions across multiple days or months to visualize your balance and savings trajectory."
       />
     );
   }
 
-  const gridColor = isDark ? "rgba(148,163,184,0.12)" : "rgba(15,23,42,0.08)";
-  const tickColor = isDark ? "#94A3B8" : "#475569";
+  const gridColor = isDark ? "rgba(231,235,243,0.1)" : "#E7EBF3";
+  const tickColor = isDark ? "#94A3B8" : "#718096";
 
   return (
     <div className="w-full min-w-0" style={{ height }}>
@@ -43,12 +44,12 @@ export default function BalanceSavingsAreaChart({
         <AreaChart data={data} margin={{ top: 10, right: 12, left: 0, bottom: 0 }}>
           <defs>
             <linearGradient id="ftBalanceFill" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="5%" stopColor="#3B82F6" stopOpacity={0.35} />
-              <stop offset="95%" stopColor="#3B82F6" stopOpacity={0} />
+              <stop offset="5%" stopColor="#4361EE" stopOpacity={0.32} />
+              <stop offset="95%" stopColor="#4361EE" stopOpacity={0} />
             </linearGradient>
             <linearGradient id="ftSavingsFill" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="5%" stopColor="#10B981" stopOpacity={0.35} />
-              <stop offset="95%" stopColor="#10B981" stopOpacity={0} />
+              <stop offset="5%" stopColor="#13B887" stopOpacity={0.32} />
+              <stop offset="95%" stopColor="#13B887" stopOpacity={0} />
             </linearGradient>
           </defs>
           <CartesianGrid strokeDasharray="3 3" stroke={gridColor} vertical={false} />
@@ -70,7 +71,7 @@ export default function BalanceSavingsAreaChart({
             iconType="circle"
             iconSize={8}
             formatter={(value) => (
-              <span className="text-xs text-slate-600 dark:text-slate-300">
+              <span className="text-xs text-[#718096] dark:text-slate-300">
                 {value}
               </span>
             )}
@@ -79,7 +80,7 @@ export default function BalanceSavingsAreaChart({
             type="monotone"
             dataKey="balance"
             name="Running Balance"
-            stroke="#3B82F6"
+            stroke="#4361EE"
             strokeWidth={2.5}
             fill="url(#ftBalanceFill)"
             isAnimationActive={!shouldReduceMotion}
@@ -88,7 +89,7 @@ export default function BalanceSavingsAreaChart({
             type="monotone"
             dataKey="savings"
             name="Period Net Savings"
-            stroke="#10B981"
+            stroke="#13B887"
             strokeWidth={2.2}
             fill="url(#ftSavingsFill)"
             isAnimationActive={!shouldReduceMotion}

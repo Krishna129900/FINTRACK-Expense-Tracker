@@ -85,8 +85,10 @@
     var btn = document.createElement("button");
     btn.type = "button";
     btn.textContent = "Upload File";
+    btn.style.backgroundColor = "#4361EE";
+    btn.style.color = "#FFFFFF";
     btn.className =
-      "px-2.5 py-1 rounded-lg bg-blue-600 text-white font-semibold shrink-0";
+      "px-3 py-1.5 rounded-lg font-semibold shrink-0";
     btn.addEventListener("click", function () {
       box.remove();
       var upBtn = findActionButton(["gallery upload", "upload receipt"]);
@@ -178,10 +180,10 @@
 
     var dark = isDarkTheme();
     bar.className =
-      "mt-2 p-2.5 rounded-xl border flex items-center justify-between gap-2 " +
-      (dark
-        ? "border-slate-700 bg-[#0B1220]/90 text-white"
-        : "border-blue-200 bg-blue-50/90 text-slate-900");
+      "mt-2 p-3 rounded-xl border flex items-center justify-between gap-2";
+    bar.style.backgroundColor = dark ? "#101B3C" : "#F5F7FC";
+    bar.style.borderColor = dark ? "rgba(231,235,243,0.16)" : "#E7EBF3";
+    bar.style.color = dark ? "#FFFFFF" : "#101B3C";
 
     bar.innerHTML = "";
     var left = document.createElement("div");
@@ -191,25 +193,30 @@
       var thumb = document.createElement("img");
       thumb.src = lastPickedMeta.dataUrl;
       thumb.alt = "Selected receipt";
-      thumb.className = "w-10 h-10 rounded-lg object-cover border border-slate-300 dark:border-slate-700 shrink-0";
+      thumb.className = "w-10 h-10 rounded-lg object-cover border shrink-0";
+      thumb.style.borderColor = dark ? "rgba(231,235,243,0.18)" : "#E7EBF3";
       left.appendChild(thumb);
     } else {
       var badge = document.createElement("span");
       badge.textContent = "PDF";
-      badge.className = "px-2 py-1 rounded-md text-[10px] font-bold bg-blue-600 text-white shrink-0";
+      badge.style.backgroundColor = "#4361EE";
+      badge.style.color = "#FFFFFF";
+      badge.className = "px-2 py-1 rounded-md text-[10px] font-bold shrink-0";
       left.appendChild(badge);
     }
 
     var nameEl = document.createElement("span");
     nameEl.textContent = lastPickedMeta.name || "Selected receipt";
-    nameEl.className = "text-xs font-medium truncate";
+    nameEl.className = "text-xs font-semibold truncate";
     left.appendChild(nameEl);
 
     var replaceBtn = document.createElement("button");
     replaceBtn.type = "button";
     replaceBtn.textContent = "Replace File";
+    replaceBtn.style.backgroundColor = "#4361EE";
+    replaceBtn.style.color = "#FFFFFF";
     replaceBtn.className =
-      "px-2.5 py-1 rounded-lg text-xs font-semibold bg-blue-600 text-white shrink-0";
+      "px-3 py-1.5 rounded-lg text-xs font-semibold shrink-0";
     replaceBtn.addEventListener("click", function () {
       openNativeDocumentPicker(false);
     });
@@ -267,9 +274,9 @@
       if (!label) continue;
 
       if (label === "camera scan" || label === "upload receipt" || label === "paste link" || label === "scan qr") {
-        // Light blue theme card enhancement matching prompt Light Mode & Dark Mode palette
+        // Harmonize card surface with redesigned FINTRACK palette
         if (!isDarkTheme()) {
-          btn.classList.add("bg-blue-50/70");
+          btn.style.backgroundColor = "#FFFFFF";
         }
       }
 
@@ -412,8 +419,11 @@
     var pasteBtn = document.createElement("button");
     pasteBtn.type = "button";
     pasteBtn.textContent = "Paste";
+    pasteBtn.style.borderColor = "rgba(67, 97, 238, 0.35)";
+    pasteBtn.style.backgroundColor = "rgba(67, 97, 238, 0.1)";
+    pasteBtn.style.color = "#4361EE";
     pasteBtn.className =
-      "px-3.5 py-2.5 rounded-xl text-xs font-semibold border border-blue-500/40 bg-blue-500/10 text-blue-600 dark:text-blue-400 shrink-0";
+      "px-3.5 py-2.5 rounded-xl text-xs font-bold border shrink-0";
     pasteBtn.addEventListener("click", function () {
       var plugin = getPlugin();
       if (plugin && plugin.getClipboardText) {
@@ -478,8 +488,10 @@
     var editBtn = document.createElement("button");
     editBtn.type = "button";
     editBtn.textContent = "Edit Details";
+    editBtn.style.borderColor = "rgba(67, 97, 238, 0.35)";
+    editBtn.style.color = "#4361EE";
     editBtn.className =
-      "px-3.5 py-2.5 rounded-xl text-xs font-semibold border border-blue-500/40 text-blue-600 dark:text-blue-400 hover:bg-blue-500/10";
+      "px-3.5 py-2.5 rounded-xl text-xs font-bold border";
     editBtn.addEventListener("click", function () {
       var amtInput = document.getElementById("tx-amount");
       if (amtInput) {

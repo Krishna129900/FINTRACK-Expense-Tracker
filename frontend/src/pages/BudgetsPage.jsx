@@ -12,6 +12,7 @@ import {
   Wallet,
   XCircle,
 } from "lucide-react";
+import { ILLUSTRATIONS } from "../assets/illustrations";
 import BudgetModal from "../components/BudgetModal";
 import AnimatedNumber from "../components/ui/AnimatedNumber";
 import ConfirmDialog from "../components/ui/ConfirmDialog";
@@ -29,25 +30,25 @@ import { formatCurrency, MONTH_NAMES } from "../utils/formatters";
 const STATUS_CONFIG = {
   healthy: {
     label: "On Track",
-    badge: "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400",
-    bar: "from-blue-500 to-emerald-500",
+    badge: "bg-[#13B887]/12 text-[#0E946C] dark:text-[#13B887]",
+    bar: "from-[#4361EE] to-[#13B887]",
     icon: CheckCircle2,
   },
   warning: {
     label: "75%+ Used",
-    badge: "bg-amber-500/15 text-amber-600 dark:text-amber-400",
+    badge: "bg-amber-500/12 text-amber-600 dark:text-amber-400",
     bar: "from-amber-500 to-yellow-400",
     icon: AlertTriangle,
   },
   critical: {
     label: "90%+ Critical",
-    badge: "bg-orange-500/15 text-orange-600 dark:text-orange-400",
+    badge: "bg-orange-500/12 text-orange-600 dark:text-orange-400",
     bar: "from-orange-500 to-rose-400",
     icon: AlertTriangle,
   },
   exceeded: {
     label: "Exceeded",
-    badge: "bg-rose-500/15 text-rose-600 dark:text-rose-400",
+    badge: "bg-rose-500/12 text-rose-600 dark:text-rose-400",
     bar: "from-rose-600 to-red-500",
     icon: XCircle,
   },
@@ -143,15 +144,24 @@ export default function BudgetsPage() {
 
   return (
     <PageTransition className="space-y-6">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
-            Budget Management
-          </h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
-            Plan monthly and category spending limits with automated threshold warnings.
-          </p>
+      {/* Header Banner */}
+      <GlassCard className="p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+        <div className="flex items-center gap-4">
+          <div className="hidden sm:block w-20 h-16 rounded-2xl overflow-hidden border border-[#E7EBF3] bg-[#F5F7FC] shrink-0">
+            <img
+              src={ILLUSTRATIONS.budgetPlanning}
+              alt="Budget planning illustration"
+              className="w-full h-full object-cover"
+            />
+          </div>
+          <div>
+            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#101B3C] dark:text-white">
+              Budget Management
+            </h1>
+            <p className="text-sm text-[#718096] dark:text-slate-400 mt-1">
+              Plan monthly and category spending limits with automated threshold warnings.
+            </p>
+          </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
@@ -159,7 +169,7 @@ export default function BudgetsPage() {
             value={month}
             onChange={(e) => setMonth(Number(e.target.value))}
             aria-label="Select budget month"
-            className="px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700/70 bg-white dark:bg-[#111C2F] text-sm font-medium"
+            className="px-3.5 py-2.5 rounded-xl border border-[#E7EBF3] dark:border-white/15 bg-[#F5F7FC] dark:bg-[#0A1128] text-sm font-semibold text-[#101B3C] dark:text-white"
           >
             {MONTH_NAMES.map((mName, idx) => (
               <option key={mName} value={idx + 1}>
@@ -172,7 +182,7 @@ export default function BudgetsPage() {
             value={year}
             onChange={(e) => setYear(Number(e.target.value))}
             aria-label="Select budget year"
-            className="px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700/70 bg-white dark:bg-[#111C2F] text-sm font-medium"
+            className="px-3.5 py-2.5 rounded-xl border border-[#E7EBF3] dark:border-white/15 bg-[#F5F7FC] dark:bg-[#0A1128] text-sm font-semibold text-[#101B3C] dark:text-white"
           >
             {yearOptions.map((y) => (
               <option key={y} value={y}>
@@ -187,26 +197,23 @@ export default function BudgetsPage() {
               setEditingBudget(null);
               setModalOpen(true);
             }}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-500 hover:to-emerald-500 text-white shadow-glow-blue transition-all"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-[#4361EE] hover:bg-[#3651D4] text-white shadow-glow-blue transition-all"
           >
             <Plus className="w-4 h-4" />
             Set Budget
           </button>
         </div>
-      </div>
+      </GlassCard>
 
       {/* Budget Alert Banner */}
       {!loading && alertBudgets.length > 0 && (
-        <div className="rounded-2xl border border-amber-500/40 bg-amber-500/10 p-4 flex items-start gap-3">
+        <div className="rounded-2xl border border-amber-500/35 bg-amber-500/10 p-4 flex items-start gap-3">
           <AlertTriangle className="w-5 h-5 text-amber-500 shrink-0 mt-0.5" />
           <div className="text-xs sm:text-sm text-amber-900 dark:text-amber-200 space-y-1">
             <p className="font-bold">Budget Utilization Alert</p>
             <p>
               {alertBudgets
-                .map(
-                  (b) =>
-                    `${b.category} (${b.usage_percentage}% used)`
-                )
+                .map((b) => `${b.category} (${b.usage_percentage}% used)`)
                 .join(", ")}{" "}
               for {MONTH_NAMES[month - 1]} {year}.
             </p>
@@ -225,34 +232,34 @@ export default function BudgetsPage() {
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
           <GlassCard className="p-5">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-[#718096] dark:text-slate-400">
                 Total Budget
               </span>
-              <div className="w-10 h-10 rounded-xl bg-blue-500/15 text-blue-500 flex items-center justify-center">
+              <div className="w-10 h-10 rounded-xl bg-[#4361EE]/10 text-[#4361EE] flex items-center justify-center">
                 <PiggyBank className="w-5 h-5" />
               </div>
             </div>
-            <div className="mt-3 text-2xl font-extrabold">
+            <div className="mt-3 text-2xl font-extrabold text-[#101B3C] dark:text-white">
               <AnimatedNumber value={summary.total_budget} currency={currency} />
             </div>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+            <p className="text-xs text-[#718096] dark:text-slate-400 mt-1">
               {MONTH_NAMES[month - 1]} {year}
             </p>
           </GlassCard>
 
           <GlassCard className="p-5">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-[#718096] dark:text-slate-400">
                 Total Spent
               </span>
-              <div className="w-10 h-10 rounded-xl bg-rose-500/15 text-rose-500 flex items-center justify-center">
+              <div className="w-10 h-10 rounded-xl bg-rose-500/10 text-rose-500 flex items-center justify-center">
                 <TrendingDown className="w-5 h-5" />
               </div>
             </div>
-            <div className="mt-3 text-2xl font-extrabold">
+            <div className="mt-3 text-2xl font-extrabold text-[#101B3C] dark:text-white">
               <AnimatedNumber value={summary.total_spent} currency={currency} />
             </div>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+            <p className="text-xs text-[#718096] dark:text-slate-400 mt-1">
               All month expenses:{" "}
               {formatCurrency(summary.total_month_expenses, currency)}
             </p>
@@ -260,16 +267,18 @@ export default function BudgetsPage() {
 
           <GlassCard className="p-5">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-[#718096] dark:text-slate-400">
                 Remaining Budget
               </span>
-              <div className="w-10 h-10 rounded-xl bg-emerald-500/15 text-emerald-500 flex items-center justify-center">
+              <div className="w-10 h-10 rounded-xl bg-[#13B887]/10 text-[#13B887] flex items-center justify-center">
                 <Wallet className="w-5 h-5" />
               </div>
             </div>
             <div
               className={`mt-3 text-2xl font-extrabold ${
-                summary.remaining_budget < 0 ? "text-rose-500" : ""
+                summary.remaining_budget < 0
+                  ? "text-rose-500"
+                  : "text-[#101B3C] dark:text-white"
               }`}
             >
               <AnimatedNumber
@@ -277,7 +286,7 @@ export default function BudgetsPage() {
                 currency={currency}
               />
             </div>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+            <p className="text-xs text-[#718096] dark:text-slate-400 mt-1">
               {summary.remaining_budget < 0
                 ? "Over budget limit"
                 : "Available to spend"}
@@ -286,14 +295,14 @@ export default function BudgetsPage() {
 
           <GlassCard className="p-5">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-[#718096] dark:text-slate-400">
                 Budget Usage
               </span>
-              <div className="w-10 h-10 rounded-xl bg-violet-500/15 text-violet-500 flex items-center justify-center">
+              <div className="w-10 h-10 rounded-xl bg-[#8B78F6]/12 text-[#8B78F6] flex items-center justify-center">
                 <Percent className="w-5 h-5" />
               </div>
             </div>
-            <div className="mt-3 text-2xl font-extrabold">
+            <div className="mt-3 text-2xl font-extrabold text-[#101B3C] dark:text-white">
               <AnimatedNumber
                 value={summary.usage_percentage}
                 isCurrency={false}
@@ -301,7 +310,7 @@ export default function BudgetsPage() {
                 decimals={1}
               />
             </div>
-            <div className="mt-2 h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+            <div className="mt-2.5 h-2 rounded-full bg-[#F5F7FC] dark:bg-white/10 overflow-hidden">
               <motion.div
                 initial={shouldReduceMotion ? false : { width: 0 }}
                 animate={{
@@ -326,6 +335,7 @@ export default function BudgetsPage() {
         <GlassCard>
           <EmptyState
             icon={PiggyBank}
+            variant="budgets"
             title={`No budgets set for ${MONTH_NAMES[month - 1]} ${year}`}
             description="Create an Overall Monthly budget or category-specific spending limits to monitor your expenses."
             actionLabel="Set Your First Budget"
@@ -352,10 +362,10 @@ export default function BudgetsPage() {
                       style={{ backgroundColor: dotColor }}
                     />
                     <div className="min-w-0">
-                      <h3 className="text-base font-bold text-slate-900 dark:text-white truncate">
+                      <h3 className="text-base font-bold text-[#101B3C] dark:text-white truncate">
                         {budget.category}
                       </h3>
-                      <p className="text-xs text-slate-500 dark:text-slate-400">
+                      <p className="text-xs text-[#718096] dark:text-slate-400">
                         {budget.is_overall
                           ? "Tracks all expenses for this month"
                           : `Tracks ${budget.category} expenses`}
@@ -377,7 +387,7 @@ export default function BudgetsPage() {
                         setModalOpen(true);
                       }}
                       aria-label={`Edit ${budget.category} budget`}
-                      className="p-1.5 rounded-lg text-slate-400 hover:text-blue-500 hover:bg-blue-500/10"
+                      className="p-1.5 rounded-lg text-[#718096] hover:text-[#4361EE] hover:bg-[#4361EE]/10"
                     >
                       <Edit2 className="w-4 h-4" />
                     </button>
@@ -385,7 +395,7 @@ export default function BudgetsPage() {
                       type="button"
                       onClick={() => setDeletingBudget(budget)}
                       aria-label={`Delete ${budget.category} budget`}
-                      className="p-1.5 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-rose-500/10"
+                      className="p-1.5 rounded-lg text-[#718096] hover:text-rose-500 hover:bg-rose-500/10"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
@@ -395,15 +405,15 @@ export default function BudgetsPage() {
                 {/* Progress Bar */}
                 <div className="mt-5 space-y-2">
                   <div className="flex items-center justify-between text-xs">
-                    <span className="font-mono font-semibold text-slate-900 dark:text-white">
+                    <span className="font-mono font-bold text-[#101B3C] dark:text-white">
                       {formatCurrency(budget.spent, currency)} spent
                     </span>
-                    <span className="font-mono text-slate-500 dark:text-slate-400">
+                    <span className="font-mono text-[#718096] dark:text-slate-400">
                       Limit: {formatCurrency(budget.amount, currency)}
                     </span>
                   </div>
 
-                  <div className="h-3 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+                  <div className="h-3 rounded-full bg-[#F5F7FC] dark:bg-white/10 overflow-hidden">
                     <motion.div
                       initial={shouldReduceMotion ? false : { width: 0 }}
                       animate={{ width: `${barWidth}%` }}
@@ -417,7 +427,7 @@ export default function BudgetsPage() {
                       className={`font-semibold ${
                         budget.remaining < 0
                           ? "text-rose-500"
-                          : "text-emerald-600 dark:text-emerald-400"
+                          : "text-[#13B887]"
                       }`}
                     >
                       {budget.remaining < 0
@@ -430,7 +440,7 @@ export default function BudgetsPage() {
                             currency
                           )} remaining`}
                     </span>
-                    <span className="font-mono font-bold text-slate-700 dark:text-slate-200">
+                    <span className="font-mono font-bold text-[#101B3C] dark:text-slate-200">
                       {budget.usage_percentage}%
                     </span>
                   </div>

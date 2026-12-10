@@ -1,12 +1,15 @@
 <!doctype html>
-<html lang="en" class="dark">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#0B1220" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#101B3C" />
     <meta
       name="description"
-      content="Smart Personal Finance Management Application."
+      content="Take control of your money. Track expenses, manage budgets, understand spending habits, and make smarter financial decisions with FINTRACK."
     />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -15,7 +18,7 @@
       content="black-translucent"
     />
     <meta name="apple-mobile-web-app-title" content="FINTRACK" />
-    <title>FINTRACK — Track Smart. Spend Wisely. Save Better.</title>
+    <title>FINTRACK — Take Control of Your Money</title>
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
@@ -25,8 +28,20 @@
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
       rel="stylesheet"
     />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem("fintrack_theme");
+          if (saved === "dark") {
+            document.documentElement.classList.add("dark");
+          } else {
+            document.documentElement.classList.remove("dark");
+          }
+        } catch (e) {}
+      })();
+    </script>
   </head>
-  <body class="antialiased selection:bg-blue-500/30 selection:text-white">
+  <body class="antialiased selection:bg-[#4361EE]/25 selection:text-[#101B3C] dark:selection:text-white">
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

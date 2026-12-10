@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { ArrowDownCircle, ArrowRight, ArrowUpCircle, ShieldCheck } from "lucide-react";
 import { Link } from "react-router-dom";
+import { ILLUSTRATIONS } from "../assets/illustrations";
 import SmartReceiptScanner from "../components/SmartReceiptScanner";
 import TransactionForm from "../components/TransactionForm";
 import GlassCard from "../components/ui/GlassCard";
@@ -106,16 +107,16 @@ export default function AddTransactionPage() {
     <PageTransition className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
-            Add Transaction
+          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#101B3C] dark:text-white">
+            Add Transaction &amp; Receipt Scanner
           </h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
-            Record a new income or expense entry in Indian Rupees (₹).
+          <p className="text-sm text-[#718096] dark:text-slate-400 mt-1">
+            Scan a receipt, decode a QR code, or log income and expenses manually.
           </p>
         </div>
         <Link
           to="/dashboard/transactions"
-          className="inline-flex items-center gap-1.5 text-sm font-semibold text-blue-500 hover:text-blue-400"
+          className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#4361EE] hover:underline"
         >
           View All Transactions
           <ArrowRight className="w-4 h-4" />
@@ -123,7 +124,7 @@ export default function AddTransactionPage() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <GlassCard className="lg:col-span-7 p-6 sm:p-8 space-y-6">
+        <GlassCard className="lg:col-span-7 p-5 sm:p-8 space-y-6">
           <SmartReceiptScanner
             currency={currency}
             detectedReceipt={detectedReceipt}
@@ -136,11 +137,11 @@ export default function AddTransactionPage() {
           />
 
           <div className="flex items-center gap-3" aria-hidden="true">
-            <div className="flex-1 border-t border-slate-200/80 dark:border-slate-700/60" />
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+            <div className="flex-1 border-t border-[#E7EBF3] dark:border-white/10" />
+            <span className="text-[11px] font-bold uppercase tracking-wider text-[#718096] dark:text-slate-400">
               {detectedReceipt ? "Review & Edit Before Confirming" : "Or Enter Manually"}
             </span>
-            <div className="flex-1 border-t border-slate-200/80 dark:border-slate-700/60" />
+            <div className="flex-1 border-t border-[#E7EBF3] dark:border-white/10" />
           </div>
 
           <TransactionForm
@@ -161,21 +162,21 @@ export default function AddTransactionPage() {
         <div className="lg:col-span-5 space-y-5">
           {summary && (
             <GlassCard className="p-5 space-y-3">
-              <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-[#718096] dark:text-slate-400">
                 Live Available Balance
               </p>
-              <p className="text-3xl font-extrabold font-mono text-slate-900 dark:text-white">
+              <p className="text-3xl font-extrabold font-mono text-[#101B3C] dark:text-white">
                 {formatCurrency(summary.total_balance, currency)}
               </p>
-              <div className="grid grid-cols-2 gap-3 pt-2 border-t border-slate-200/70 dark:border-slate-700/50 text-xs">
+              <div className="grid grid-cols-2 gap-3 pt-2 border-t border-[#E7EBF3] dark:border-white/10 text-xs">
                 <div>
-                  <span className="text-slate-400">This Month Income</span>
-                  <p className="font-mono font-bold text-emerald-500 mt-0.5">
+                  <span className="text-[#718096] dark:text-slate-400">This Month Income</span>
+                  <p className="font-mono font-bold text-[#13B887] mt-0.5">
                     {formatCurrency(summary.current_month.income, currency)}
                   </p>
                 </div>
                 <div>
-                  <span className="text-slate-400">This Month Expenses</span>
+                  <span className="text-[#718096] dark:text-slate-400">This Month Expenses</span>
                   <p className="font-mono font-bold text-rose-500 mt-0.5">
                     {formatCurrency(summary.current_month.expenses, currency)}
                   </p>
@@ -184,16 +185,36 @@ export default function AddTransactionPage() {
             </GlassCard>
           )}
 
+          {/* Receipt Scanning Visual Guide Card */}
+          <GlassCard className="p-4 space-y-3">
+            <div className="rounded-xl overflow-hidden border border-[#E7EBF3] bg-[#F5F7FC] aspect-[4/3]">
+              <img
+                src={ILLUSTRATIONS.receiptScanner}
+                alt="Smart receipt scanner illustration"
+                className="w-full h-full object-cover"
+              />
+            </div>
+            <div className="px-1">
+              <p className="text-xs font-bold text-[#101B3C] dark:text-white">
+                AI-Assisted OCR &amp; QR Extraction
+              </p>
+              <p className="text-[11px] text-[#718096] dark:text-slate-400 mt-0.5 leading-relaxed">
+                Automatically detects merchant, payable amount, GST, date, and
+                category — always allowing full manual review before saving.
+              </p>
+            </div>
+          </GlassCard>
+
           <GlassCard className="p-5 space-y-3">
-            <h2 className="text-sm font-bold text-slate-900 dark:text-white">
+            <h2 className="text-sm font-bold text-[#101B3C] dark:text-white">
               Recently Added
             </h2>
             {recent.length === 0 ? (
-              <p className="text-xs text-slate-500 dark:text-slate-400">
+              <p className="text-xs text-[#718096] dark:text-slate-400">
                 Your latest recorded entries will appear right here.
               </p>
             ) : (
-              <div className="divide-y divide-slate-200/60 dark:divide-slate-800/70">
+              <div className="divide-y divide-[#E7EBF3] dark:divide-white/10">
                 {recent.map((tx) => {
                   const isInc = tx.transaction_type === "income";
                   return (
@@ -203,22 +224,22 @@ export default function AddTransactionPage() {
                     >
                       <div className="flex items-center gap-2.5 min-w-0">
                         {isInc ? (
-                          <ArrowDownCircle className="w-4 h-4 text-emerald-500 shrink-0" />
+                          <ArrowDownCircle className="w-4 h-4 text-[#13B887] shrink-0" />
                         ) : (
                           <ArrowUpCircle className="w-4 h-4 text-rose-500 shrink-0" />
                         )}
                         <div className="min-w-0">
-                          <p className="font-semibold text-slate-900 dark:text-white truncate">
+                          <p className="font-bold text-[#101B3C] dark:text-white truncate">
                             {tx.description}
                           </p>
-                          <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                          <p className="text-[11px] text-[#718096] dark:text-slate-400">
                             {tx.category} • {formatDate(tx.transaction_date)}
                           </p>
                         </div>
                       </div>
                       <span
                         className={`font-mono font-bold shrink-0 ${
-                          isInc ? "text-emerald-500" : "text-rose-500"
+                          isInc ? "text-[#13B887]" : "text-rose-500"
                         }`}
                       >
                         {isInc ? "+" : "-"}
@@ -232,8 +253,8 @@ export default function AddTransactionPage() {
           </GlassCard>
 
           <GlassCard className="p-4 flex items-start gap-3">
-            <ShieldCheck className="w-5 h-5 text-emerald-500 shrink-0 mt-0.5" />
-            <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+            <ShieldCheck className="w-5 h-5 text-[#13B887] shrink-0 mt-0.5" />
+            <p className="text-xs text-[#718096] dark:text-slate-400 leading-relaxed">
               Every expense automatically updates your dashboard balance,
               analytics charts, and monthly/category budget alerts in real time.
             </p>

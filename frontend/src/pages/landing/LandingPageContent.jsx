@@ -1,17 +1,23 @@
-import { lazy, Suspense } from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import { ArrowRight, Sparkles, TrendingUp, Wallet } from "lucide-react";
+import {
+  ArrowRight,
+  CheckCircle2,
+  CreditCard,
+  ShieldCheck,
+  Sparkles,
+  TrendingUp,
+} from "lucide-react";
 import { Link } from "react-router-dom";
+import { ILLUSTRATIONS } from "../../assets/illustrations";
+import { useAuth } from "../../context/AuthContext";
 import { useTheme } from "../../context/ThemeContext";
 import LandingNavbar from "./LandingNavbar";
 import LandingSections from "./LandingSections";
-import StudentHeroFallback from "./StudentHeroFallback";
 import "./landing.css";
-
-const StudentFinanceScene = lazy(() => import("./StudentFinanceScene"));
 
 export default function LandingPageContent() {
   const { isDark } = useTheme();
+  const { isAuthenticated } = useAuth();
   const shouldReduceMotion = useReducedMotion();
 
   return (
@@ -21,142 +27,167 @@ export default function LandingPageContent() {
         isDark ? "fintrack-landing-dark" : "fintrack-landing-light"
       }`}
     >
-      {/* Subtle Scoped Grid Overlay */}
+      {/* Subtle Ambient Animated Elements & Grid */}
       <div className="pointer-events-none fixed inset-0 fintrack-landing-grid-bg z-0" />
+      <div className="pointer-events-none fixed inset-0 overflow-hidden z-0">
+        <motion.div
+          animate={
+            shouldReduceMotion
+              ? undefined
+              : { scale: [1, 1.08, 1], opacity: [0.35, 0.55, 0.35] }
+          }
+          transition={{ duration: 9, repeat: Infinity, ease: "easeInOut" }}
+          className="absolute -top-32 -left-24 w-96 h-96 rounded-full bg-[#4361EE]/15 blur-3xl"
+        />
+        <motion.div
+          animate={
+            shouldReduceMotion
+              ? undefined
+              : { scale: [1, 1.06, 1], opacity: [0.28, 0.48, 0.28] }
+          }
+          transition={{ duration: 11, repeat: Infinity, ease: "easeInOut", delay: 1.5 }}
+          className="absolute top-1/4 -right-24 w-96 h-96 rounded-full bg-[#13B887]/12 blur-3xl"
+        />
+      </div>
 
       <LandingNavbar />
 
-      {/* 1. PREMIUM 3D HERO SECTION */}
-      <section className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-16 lg:pt-16 lg:pb-24">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-          {/* Left Side */}
+      {/* HERO SECTION */}
+      <section className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-16 lg:pt-20 lg:pb-24">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+          {/* Left Copy Column */}
           <motion.div
             initial={shouldReduceMotion ? false : { opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-            className="lg:col-span-5 space-y-6"
+            transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+            className="lg:col-span-6 space-y-6"
           >
             <div
-              className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border text-[11px] font-bold tracking-wider uppercase ${
+              className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border text-xs font-semibold ${
                 isDark
-                  ? "border-blue-500/40 bg-blue-500/15 text-blue-300"
-                  : "border-blue-300 bg-blue-50 text-blue-700"
+                  ? "border-[#4361EE]/40 bg-[#4361EE]/15 text-blue-200"
+                  : "border-[#E7EBF3] bg-white text-[#101B3C] shadow-sm"
               }`}
             >
-              <Sparkles className="w-3.5 h-3.5 text-emerald-500" />
-              SMART FINANCE MANAGEMENT FOR STUDENTS
+              <Sparkles className="w-3.5 h-3.5 text-[#13B887]" />
+              <span>Personal Finance, Simplified</span>
             </div>
 
             <h1
               className={`text-4xl sm:text-5xl lg:text-[56px] font-extrabold tracking-tight leading-[1.08] ${
-                isDark ? "text-white" : "text-slate-900"
+                isDark ? "text-white" : "text-[#101B3C]"
               }`}
             >
-              Your Money.
-              <br />
-              Your Future.
-              <br />
+              Take Control of{" "}
               <span className="fintrack-landing-gradient-text">
-                Your FINTRACK.
+                Your Money.
               </span>
             </h1>
 
             <p
               className={`text-base sm:text-lg leading-relaxed max-w-xl ${
-                isDark ? "text-slate-300" : "text-slate-600"
+                isDark ? "text-slate-300" : "text-[#718096]"
               }`}
             >
-              Manage your pocket money, track daily expenses, control your
-              budget, and build smarter financial habits — all in one place.
+              Track expenses, manage budgets, understand your spending habits,
+              and make smarter financial decisions with FINTRACK.
             </p>
 
-            <div className="flex flex-wrap items-center gap-4 pt-1">
+            <div className="flex flex-wrap items-center gap-3.5 pt-1">
               <Link
-                to="/register"
-                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl text-sm font-bold bg-gradient-to-r from-blue-600 to-emerald-500 text-white shadow-lg shadow-blue-600/30 hover:opacity-95 transition-all"
+                to={isAuthenticated ? "/dashboard" : "/register"}
+                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl text-sm font-bold bg-[#4361EE] hover:bg-[#3651D4] text-white shadow-glow-blue transition-all hover:-translate-y-0.5"
               >
-                Start Tracking
+                {isAuthenticated ? "Go to Dashboard" : "Get Started"}
                 <ArrowRight className="w-4 h-4" />
               </Link>
 
-              <a
-                href="#features"
-                className={`inline-flex items-center gap-2 px-6 py-3.5 rounded-xl text-sm font-semibold border transition-transform duration-150 hover:-translate-y-0.5 ${
+              <Link
+                to="/login"
+                className={`inline-flex items-center gap-2 px-6 py-3.5 rounded-xl text-sm font-semibold border transition-all hover:-translate-y-0.5 ${
                   isDark
-                    ? "border-slate-700 bg-slate-900/60 text-white hover:border-blue-500/50"
-                    : "border-slate-300 bg-white text-slate-900 hover:border-blue-500 shadow-sm"
+                    ? "border-white/15 bg-[#101B3C] text-white hover:border-[#4361EE]/60"
+                    : "border-[#E7EBF3] bg-white text-[#101B3C] hover:border-[#4361EE] shadow-sm"
                 }`}
               >
-                Explore Features
-              </a>
+                Login
+              </Link>
             </div>
 
-            <p
-              className={`text-xs font-medium tracking-wide ${
-                isDark ? "text-slate-400" : "text-slate-500"
+            <div
+              className={`flex flex-wrap items-center gap-5 pt-2 text-xs font-medium ${
+                isDark ? "text-slate-400" : "text-[#718096]"
               }`}
             >
-              Designed for Students. Built for Smarter Spending.
-            </p>
+              <span className="inline-flex items-center gap-1.5">
+                <CheckCircle2 className="w-4 h-4 text-[#13B887]" />
+                INR-native ledger &amp; UPI methods
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <ShieldCheck className="w-4 h-4 text-[#4361EE]" />
+                No bank credentials required
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <Sparkles className="w-4 h-4 text-[#8B78F6]" />
+                FIN-G AI &amp; Smart Receipt OCR
+              </span>
+            </div>
           </motion.div>
 
-          {/* Right Side: Interactive 3D College Student & Financial Objects */}
+          {/* Right Hero Visual Column with AI 3D Wallet Illustration & Floating Fintech Cards */}
           <motion.div
-            initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.96 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.6, delay: 0.1 }}
-            className="lg:col-span-7 relative"
+            initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.96, y: 14 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            transition={{ duration: 0.55, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
+            className="lg:col-span-6 relative"
           >
-            <div className="relative">
-              {shouldReduceMotion ? (
-                <StudentHeroFallback isDark={isDark} />
-              ) : (
-                <Suspense fallback={<StudentHeroFallback isDark={isDark} />}>
-                  <StudentFinanceScene isDark={isDark} />
-                </Suspense>
-              )}
+            <div className="relative rounded-3xl p-3 sm:p-4 fintrack-landing-surface">
+              <div className="relative rounded-2xl overflow-hidden bg-[#F5F7FC] border border-[#E7EBF3]">
+                <img
+                  src={ILLUSTRATIONS.heroWallet}
+                  alt="3D fintech wallet with floating payment cards, emerald coins, and financial growth chart"
+                  className="w-full h-auto object-cover block"
+                />
+              </div>
 
-              {/* Floating Glass Highlight Chips */}
-              <div className="hidden sm:flex fintrack-landing-glass fintrack-landing-float-slow rounded-2xl px-4 py-2.5 items-center gap-2.5 absolute bottom-5 left-3 pointer-events-none">
-                <div className="w-8 h-8 rounded-xl bg-emerald-500/20 text-emerald-500 flex items-center justify-center">
-                  <TrendingUp className="w-4 h-4" />
+              {/* Animated Floating Card 1: Monthly Savings */}
+              <div className="hidden sm:flex fintrack-landing-surface fintrack-landing-float-slow rounded-2xl px-4 py-3 items-center gap-3 absolute -bottom-5 -left-4 pointer-events-none">
+                <div className="w-10 h-10 rounded-xl bg-[#13B887]/12 text-[#13B887] flex items-center justify-center shrink-0">
+                  <TrendingUp className="w-5 h-5" />
                 </div>
                 <div className="leading-tight">
                   <p
-                    className={`text-[11px] font-bold ${
-                      isDark ? "text-slate-100" : "text-slate-900"
+                    className={`text-[11px] font-semibold ${
+                      isDark ? "text-slate-400" : "text-[#718096]"
                     }`}
                   >
-                    Pocket Money Saved
+                    Monthly Savings
                   </p>
-                  <p
-                    className={`text-xs font-mono font-bold ${
-                      isDark ? "text-emerald-400" : "text-emerald-600"
-                    }`}
-                  >
-                    +₹4,200 this month
+                  <p className="text-sm font-mono font-extrabold text-[#13B887]">
+                    +₹18,450 (+14.2%)
                   </p>
                 </div>
               </div>
 
-              <div className="hidden sm:flex fintrack-landing-glass fintrack-landing-float-slow rounded-2xl px-4 py-2.5 items-center gap-2.5 absolute top-5 right-3 pointer-events-none">
-                <div className="w-8 h-8 rounded-xl bg-blue-500/20 text-blue-500 flex items-center justify-center">
-                  <Wallet className="w-4 h-4" />
+              {/* Animated Floating Card 2: Smart Budget Card */}
+              <div className="hidden sm:flex fintrack-landing-surface fintrack-landing-float-delayed rounded-2xl px-4 py-3 items-center gap-3 absolute -top-5 -right-3 pointer-events-none">
+                <div className="w-10 h-10 rounded-xl bg-[#4361EE]/12 text-[#4361EE] flex items-center justify-center shrink-0">
+                  <CreditCard className="w-5 h-5" />
                 </div>
                 <div className="leading-tight">
                   <p
-                    className={`text-[11px] font-bold ${
-                      isDark ? "text-slate-100" : "text-slate-900"
+                    className={`text-[11px] font-semibold ${
+                      isDark ? "text-slate-400" : "text-[#718096]"
                     }`}
                   >
-                    Drag to Rotate 3D
+                    Smart Budget Shield
                   </p>
                   <p
-                    className={`text-[11px] font-semibold ${
-                      isDark ? "text-blue-400" : "text-blue-600"
+                    className={`text-xs font-bold ${
+                      isDark ? "text-white" : "text-[#101B3C]"
                     }`}
                   >
-                    Interactive Desk
+                    68% On Track
                   </p>
                 </div>
               </div>

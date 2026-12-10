@@ -28,14 +28,15 @@ export default function SpendingTrendLineChart({
     return (
       <EmptyState
         icon={LineIcon}
+        variant="reports"
         title="No spending trend data"
         description="Your spending trajectory will appear once expenses are recorded."
       />
     );
   }
 
-  const gridColor = isDark ? "rgba(148,163,184,0.12)" : "rgba(15,23,42,0.08)";
-  const tickColor = isDark ? "#94A3B8" : "#475569";
+  const gridColor = isDark ? "rgba(231,235,243,0.1)" : "#E7EBF3";
+  const tickColor = isDark ? "#94A3B8" : "#718096";
 
   return (
     <div className="w-full min-w-0" style={{ height }}>
@@ -60,7 +61,7 @@ export default function SpendingTrendLineChart({
             iconType="circle"
             iconSize={8}
             formatter={(value) => (
-              <span className="text-xs text-slate-600 dark:text-slate-300">
+              <span className="text-xs text-[#718096] dark:text-slate-300">
                 {value}
               </span>
             )}
@@ -69,10 +70,10 @@ export default function SpendingTrendLineChart({
             type="monotone"
             dataKey="expenses"
             name="Spending"
-            stroke="#F43F5E"
+            stroke="#8B78F6"
             strokeWidth={2.75}
-            dot={{ r: 3.5, fill: "#F43F5E" }}
-            activeDot={{ r: 6 }}
+            dot={{ r: 3.5, fill: "#8B78F6" }}
+            activeDot={{ r: 6, fill: "#4361EE" }}
             isAnimationActive={!shouldReduceMotion}
           />
         </LineChart>

@@ -6,12 +6,21 @@ export default {
     extend: {
       colors: {
         fintrack: {
-          bg: "#0B1220",
-          surface: "#111C2F",
-          card: "#152238",
-          blue: "#3B82F6",
-          green: "#10B981",
-          muted: "#94A3B8",
+          navy: "#101B3C",
+          electric: "#4361EE",
+          emerald: "#13B887",
+          softbg: "#F5F7FC",
+          white: "#FFFFFF",
+          secondary: "#718096",
+          border: "#E7EBF3",
+          violet: "#8B78F6",
+          // Semantic aliases preserved for component compatibility
+          bg: "#0A1128",
+          surface: "#101B3C",
+          card: "#16244C",
+          blue: "#4361EE",
+          green: "#13B887",
+          muted: "#718096",
         },
       },
       fontFamily: {
@@ -19,9 +28,13 @@ export default {
         mono: ['"JetBrains Mono"', "ui-monospace", "monospace"],
       },
       boxShadow: {
-        glass: "0 12px 40px -12px rgba(2, 6, 23, 0.55)",
-        "glow-blue": "0 0 28px -6px rgba(59, 130, 246, 0.45)",
-        "glow-green": "0 0 28px -6px rgba(16, 185, 129, 0.4)",
+        glass:
+          "0 10px 30px -10px rgba(16, 27, 60, 0.08), 0 1px 3px rgba(16, 27, 60, 0.04)",
+        "fintrack-lg":
+          "0 22px 50px -16px rgba(16, 27, 60, 0.14), 0 4px 12px -4px rgba(67, 97, 238, 0.08)",
+        "glow-blue": "0 10px 26px -6px rgba(67, 97, 238, 0.42)",
+        "glow-green": "0 10px 26px -6px rgba(19, 184, 135, 0.36)",
+        "glow-violet": "0 10px 26px -6px rgba(139, 120, 246, 0.36)",
       },
     },
   },

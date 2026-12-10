@@ -29,9 +29,13 @@ export default function ThemeToggle({ className = "" }) {
       whileTap={shouldReduceMotion ? undefined : { scale: 0.92 }}
       aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
       title={isDark ? "Switch to Light Mode" : "Switch to Dark Mode"}
-      className={`p-2.5 rounded-xl border border-slate-200 dark:border-slate-700/60 bg-white/80 dark:bg-slate-800/60 text-slate-700 dark:text-slate-200 hover:border-blue-500/50 hover:text-blue-500 dark:hover:text-blue-400 transition-colors ${className}`}
+      className={`p-2.5 rounded-xl border border-[#E7EBF3] dark:border-white/15 bg-white dark:bg-[#16244C] text-[#101B3C] dark:text-slate-200 hover:border-[#4361EE]/50 hover:text-[#4361EE] transition-colors ${className}`}
     >
-      {isDark ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-blue-600" />}
+      {isDark ? (
+        <Sun className="w-4 h-4 text-amber-400" />
+      ) : (
+        <Moon className="w-4 h-4 text-[#4361EE]" />
+      )}
     </motion.button>
   );
 }

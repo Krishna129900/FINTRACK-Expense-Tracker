@@ -154,12 +154,12 @@ public class NativeReceiptScannerActivity extends AppCompatActivity {
     }
 
     private void buildUi() {
-        int pageBg = darkMode ? Color.parseColor("#0B1220") : Color.parseColor("#FFFFFF");
-        int cardBg = darkMode ? Color.parseColor("#131E34") : Color.parseColor("#EFF6FF");
-        int cardBorder = darkMode ? Color.parseColor("#243352") : Color.parseColor("#BFDBFE");
-        int primaryText = darkMode ? Color.WHITE : Color.parseColor("#0F172A");
-        int mutedText = darkMode ? Color.parseColor("#94A3B8") : Color.parseColor("#475569");
-        int accentBlue = Color.parseColor("#2563EB");
+        int pageBg = darkMode ? Color.parseColor("#0A1128") : Color.parseColor("#F5F7FC");
+        int cardBg = darkMode ? Color.parseColor("#101B3C") : Color.parseColor("#FFFFFF");
+        int cardBorder = darkMode ? Color.parseColor("#25376B") : Color.parseColor("#E7EBF3");
+        int primaryText = darkMode ? Color.WHITE : Color.parseColor("#101B3C");
+        int mutedText = darkMode ? Color.parseColor("#94A3B8") : Color.parseColor("#718096");
+        int accentBlue = Color.parseColor("#4361EE");
 
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
@@ -241,9 +241,9 @@ public class NativeReceiptScannerActivity extends AppCompatActivity {
                 roundedBg(
                         Color.TRANSPARENT,
                         "qr".equals(mode)
-                                ? Color.parseColor("#F59E0B")
-                                : Color.parseColor("#38BDF8"),
-                        16
+                                ? Color.parseColor("#8B78F6")
+                                : Color.parseColor("#4361EE"),
+                        18
                 )
         );
         FrameLayout.LayoutParams retLp = new FrameLayout.LayoutParams(reticleW, reticleH);
@@ -253,8 +253,8 @@ public class NativeReceiptScannerActivity extends AppCompatActivity {
         scanLineView = new View(this);
         scanLineView.setBackgroundColor(
                 "qr".equals(mode)
-                        ? Color.parseColor("#F59E0B")
-                        : Color.parseColor("#38BDF8")
+                        ? Color.parseColor("#8B78F6")
+                        : Color.parseColor("#13B887")
         );
         FrameLayout.LayoutParams lineLp = new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
@@ -276,7 +276,7 @@ public class NativeReceiptScannerActivity extends AppCompatActivity {
             topTip.setTextColor(Color.WHITE);
             topTip.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
             topTip.setGravity(Gravity.CENTER);
-            topTip.setBackground(roundedBg(Color.parseColor("#AA0F172A"), Color.parseColor("#4438BDF8"), 12));
+            topTip.setBackground(roundedBg(Color.parseColor("#CC101B3C"), Color.parseColor("#554361EE"), 12));
             topTip.setPadding(dp(12), dp(6), dp(12), dp(6));
             FrameLayout.LayoutParams topTipLp = new FrameLayout.LayoutParams(
                     ViewGroup.LayoutParams.WRAP_CONTENT,
@@ -291,7 +291,7 @@ public class NativeReceiptScannerActivity extends AppCompatActivity {
             bottomTip.setTextColor(Color.parseColor("#E2E8F0"));
             bottomTip.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
             bottomTip.setGravity(Gravity.CENTER);
-            bottomTip.setBackground(roundedBg(Color.parseColor("#AA0F172A"), 0, 12));
+            bottomTip.setBackground(roundedBg(Color.parseColor("#CC101B3C"), 0, 12));
             bottomTip.setPadding(dp(12), dp(6), dp(12), dp(6));
             FrameLayout.LayoutParams bottomTipLp = new FrameLayout.LayoutParams(
                     ViewGroup.LayoutParams.WRAP_CONTENT,
@@ -404,7 +404,7 @@ public class NativeReceiptScannerActivity extends AppCompatActivity {
 
         Button processBtn = makePillButton(
                 "Confirm & Scan",
-                Color.parseColor("#10B981"),
+                Color.parseColor("#13B887"),
                 Color.WHITE,
                 0
         );

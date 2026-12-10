@@ -25,10 +25,10 @@ import {
 import { formatCurrency, formatDate, getTodayISO } from "../utils/formatters";
 
 const PERIODS = [
-  { key: "daily", label: "Daily Expense Summary" },
-  { key: "weekly", label: "Weekly Expense Summary" },
-  { key: "monthly", label: "Monthly Financial Summary" },
-  { key: "yearly", label: "Yearly Financial Summary" },
+  { key: "daily", label: "Daily Summary" },
+  { key: "weekly", label: "Weekly Summary" },
+  { key: "monthly", label: "Monthly Summary" },
+  { key: "yearly", label: "Yearly Summary" },
   { key: "all", label: "All Time" },
   { key: "custom", label: "Custom Range" },
 ];
@@ -141,10 +141,10 @@ export default function ReportsPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
-            Financial Reports & CSV Export
+          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#101B3C] dark:text-white">
+            Financial Reports &amp; CSV Export
           </h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
+          <p className="text-sm text-[#718096] dark:text-slate-400 mt-1">
             Generate daily, weekly, monthly, or yearly financial summaries and download CSV statements.
           </p>
         </div>
@@ -153,7 +153,7 @@ export default function ReportsPage() {
           type="button"
           onClick={handleExportCsv}
           disabled={exporting}
-          className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold bg-gradient-to-r from-emerald-600 to-emerald-500 hover:from-emerald-500 hover:to-blue-500 text-white shadow-glow-green transition-all disabled:opacity-60"
+          className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold bg-[#13B887] hover:bg-[#109D73] text-white shadow-glow-green transition-all disabled:opacity-60"
         >
           <Download className="w-4 h-4" />
           {exporting ? "Preparing CSV..." : "Export Filtered CSV"}
@@ -170,8 +170,8 @@ export default function ReportsPage() {
               onClick={() => setPeriod(p.key)}
               className={`px-3.5 py-2 rounded-xl text-xs font-semibold transition-all ${
                 period === p.key
-                  ? "bg-gradient-to-r from-blue-600 to-blue-500 text-white shadow-glow-blue"
-                  : "border border-slate-200 dark:border-slate-700/70 bg-slate-50 dark:bg-[#0B1220]/70 text-slate-600 dark:text-slate-300 hover:border-blue-500/40"
+                  ? "bg-[#4361EE] text-white shadow-glow-blue"
+                  : "border border-[#E7EBF3] dark:border-white/15 bg-[#F5F7FC] dark:bg-[#0A1128] text-[#718096] dark:text-slate-300 hover:border-[#4361EE]/40"
               }`}
             >
               {p.label}
@@ -179,12 +179,12 @@ export default function ReportsPage() {
           ))}
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-2 border-t border-slate-200/70 dark:border-slate-700/50">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-2 border-t border-[#E7EBF3] dark:border-white/10">
           <select
             value={txType}
             onChange={(e) => setTxType(e.target.value)}
             aria-label="Filter report by transaction type"
-            className="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700/70 bg-slate-50 dark:bg-[#0B1220]/80 text-xs sm:text-sm"
+            className="px-3 py-2 rounded-xl border border-[#E7EBF3] dark:border-white/15 bg-[#F5F7FC] dark:bg-[#0A1128] text-xs sm:text-sm text-[#101B3C] dark:text-white"
           >
             <option value="all">All Transaction Types</option>
             <option value="income">Income Only</option>
@@ -195,7 +195,7 @@ export default function ReportsPage() {
             value={category}
             onChange={(e) => setCategory(e.target.value)}
             aria-label="Filter report by category"
-            className="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700/70 bg-slate-50 dark:bg-[#0B1220]/80 text-xs sm:text-sm"
+            className="px-3 py-2 rounded-xl border border-[#E7EBF3] dark:border-white/15 bg-[#F5F7FC] dark:bg-[#0A1128] text-xs sm:text-sm text-[#101B3C] dark:text-white"
           >
             <option value="all">All Categories</option>
             {allCats.map((c) => (
@@ -212,14 +212,14 @@ export default function ReportsPage() {
                 value={startDate}
                 onChange={(e) => setStartDate(e.target.value)}
                 aria-label="Report start date"
-                className="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700/70 bg-slate-50 dark:bg-[#0B1220]/80 text-xs sm:text-sm"
+                className="px-3 py-2 rounded-xl border border-[#E7EBF3] dark:border-white/15 bg-[#F5F7FC] dark:bg-[#0A1128] text-xs sm:text-sm text-[#101B3C] dark:text-white"
               />
               <input
                 type="date"
                 value={endDate}
                 onChange={(e) => setEndDate(e.target.value)}
                 aria-label="Report end date"
-                className="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700/70 bg-slate-50 dark:bg-[#0B1220]/80 text-xs sm:text-sm"
+                className="px-3 py-2 rounded-xl border border-[#E7EBF3] dark:border-white/15 bg-[#F5F7FC] dark:bg-[#0A1128] text-xs sm:text-sm text-[#101B3C] dark:text-white"
               />
             </>
           )}
@@ -237,24 +237,24 @@ export default function ReportsPage() {
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
           <GlassCard className="p-5">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-[#718096] dark:text-slate-400">
                 Total Income
               </span>
-              <div className="w-10 h-10 rounded-xl bg-emerald-500/15 text-emerald-500 flex items-center justify-center">
+              <div className="w-10 h-10 rounded-xl bg-[#13B887]/12 text-[#13B887] flex items-center justify-center">
                 <TrendingUp className="w-5 h-5" />
               </div>
             </div>
-            <div className="mt-3 text-2xl font-extrabold text-emerald-500">
+            <div className="mt-3 text-2xl font-extrabold text-[#13B887]">
               <AnimatedNumber value={report.total_income} currency={currency} />
             </div>
           </GlassCard>
 
           <GlassCard className="p-5">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-[#718096] dark:text-slate-400">
                 Total Expenses
               </span>
-              <div className="w-10 h-10 rounded-xl bg-rose-500/15 text-rose-500 flex items-center justify-center">
+              <div className="w-10 h-10 rounded-xl bg-rose-500/12 text-rose-500 flex items-center justify-center">
                 <TrendingDown className="w-5 h-5" />
               </div>
             </div>
@@ -265,17 +265,17 @@ export default function ReportsPage() {
 
           <GlassCard className="p-5">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-[#718096] dark:text-slate-400">
                 Net Savings
               </span>
-              <div className="w-10 h-10 rounded-xl bg-blue-500/15 text-blue-500 flex items-center justify-center">
+              <div className="w-10 h-10 rounded-xl bg-[#4361EE]/12 text-[#4361EE] flex items-center justify-center">
                 <Wallet className="w-5 h-5" />
               </div>
             </div>
-            <div className="mt-3 text-2xl font-extrabold">
+            <div className="mt-3 text-2xl font-extrabold text-[#101B3C] dark:text-white">
               <AnimatedNumber value={report.net_savings} currency={currency} />
             </div>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+            <p className="text-xs text-[#718096] dark:text-slate-400 mt-1">
               Across {report.transaction_count} transaction
               {report.transaction_count === 1 ? "" : "s"}
             </p>
@@ -283,25 +283,25 @@ export default function ReportsPage() {
 
           <GlassCard className="p-5">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                Most Expensive Category
+              <span className="text-[11px] font-bold uppercase tracking-wider text-[#718096] dark:text-slate-400">
+                Top Expense Category
               </span>
-              <div className="w-10 h-10 rounded-xl bg-amber-500/15 text-amber-500 flex items-center justify-center">
+              <div className="w-10 h-10 rounded-xl bg-[#8B78F6]/12 text-[#8B78F6] flex items-center justify-center">
                 <Award className="w-5 h-5" />
               </div>
             </div>
             {report.most_expensive_category ? (
               <>
-                <p className="mt-3 text-xl font-extrabold text-slate-900 dark:text-white truncate">
+                <p className="mt-3 text-xl font-extrabold text-[#101B3C] dark:text-white truncate">
                   {report.most_expensive_category.category}
                 </p>
-                <p className="text-xs font-mono text-amber-500 font-semibold mt-1">
+                <p className="text-xs font-mono text-[#8B78F6] font-bold mt-1">
                   {formatCurrency(report.most_expensive_category.amount, currency)}{" "}
                   ({report.most_expensive_category.percentage}%)
                 </p>
               </>
             ) : (
-              <p className="mt-3 text-sm text-slate-500 dark:text-slate-400">
+              <p className="mt-3 text-sm text-[#718096] dark:text-slate-400">
                 No expenses in range
               </p>
             )}
@@ -312,10 +312,10 @@ export default function ReportsPage() {
       {/* Category-wise Spending Report & Transactions Preview */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <GlassCard className="lg:col-span-5 p-5 sm:p-6">
-          <h2 className="text-base font-bold mb-1">
+          <h2 className="text-base font-bold text-[#101B3C] dark:text-white mb-1">
             Category-wise Spending Report
           </h2>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mb-4">
+          <p className="text-xs text-[#718096] dark:text-slate-400 mb-4">
             Expense distribution for the selected report filter
           </p>
 
@@ -324,6 +324,7 @@ export default function ReportsPage() {
           ) : !report?.category_breakdown?.length ? (
             <EmptyState
               icon={FileSpreadsheet}
+              variant="reports"
               title="No expense categories"
               description="No expense transactions found for this report period."
             />
@@ -332,14 +333,14 @@ export default function ReportsPage() {
               {report.category_breakdown.map((item, idx) => (
                 <div key={item.category} className="space-y-1.5">
                   <div className="flex items-center justify-between text-xs">
-                    <span className="font-semibold text-slate-800 dark:text-slate-200">
+                    <span className="font-bold text-[#101B3C] dark:text-slate-200">
                       {item.category} ({item.count})
                     </span>
-                    <span className="font-mono font-bold">
+                    <span className="font-mono font-bold text-[#101B3C] dark:text-white">
                       {formatCurrency(item.amount, currency)} ({item.percentage}%)
                     </span>
                   </div>
-                  <div className="h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+                  <div className="h-2 rounded-full bg-[#F5F7FC] dark:bg-white/10 overflow-hidden">
                     <div
                       className="h-full rounded-full"
                       style={{
@@ -357,8 +358,10 @@ export default function ReportsPage() {
         <GlassCard className="lg:col-span-7 p-5 sm:p-6">
           <div className="flex items-center justify-between mb-4">
             <div>
-              <h2 className="text-base font-bold">Filtered Ledger Preview</h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
+              <h2 className="text-base font-bold text-[#101B3C] dark:text-white">
+                Filtered Ledger Preview
+              </h2>
+              <p className="text-xs text-[#718096] dark:text-slate-400">
                 Up to 50 latest matching entries included in CSV export
               </p>
             </div>
@@ -369,6 +372,7 @@ export default function ReportsPage() {
           ) : !report?.transactions?.length ? (
             <EmptyState
               icon={FileSpreadsheet}
+              variant="reports"
               title="No transactions in report"
               description="Adjust your period or category filters to inspect transactions."
             />
@@ -376,28 +380,30 @@ export default function ReportsPage() {
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse text-xs sm:text-sm">
                 <thead>
-                  <tr className="border-b border-slate-200/80 dark:border-slate-800 text-[11px] uppercase text-slate-500 dark:text-slate-400">
+                  <tr className="border-b border-[#E7EBF3] dark:border-white/10 text-[11px] uppercase text-[#718096] dark:text-slate-400">
                     <th className="py-2.5 pr-3">Date</th>
                     <th className="py-2.5 pr-3">Description</th>
                     <th className="py-2.5 pr-3">Category</th>
                     <th className="py-2.5 text-right">Amount</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-200/60 dark:divide-slate-800/60">
+                <tbody className="divide-y divide-[#E7EBF3]/70 dark:divide-white/10">
                   {report.transactions.map((tx) => {
                     const isInc = tx.transaction_type === "income";
                     return (
                       <tr key={tx.id}>
-                        <td className="py-2.5 pr-3 whitespace-nowrap text-slate-500 dark:text-slate-400">
+                        <td className="py-2.5 pr-3 whitespace-nowrap text-[#718096] dark:text-slate-400">
                           {formatDate(tx.transaction_date)}
                         </td>
-                        <td className="py-2.5 pr-3 font-medium truncate max-w-[200px]">
+                        <td className="py-2.5 pr-3 font-semibold text-[#101B3C] dark:text-white truncate max-w-[200px]">
                           {tx.description}
                         </td>
-                        <td className="py-2.5 pr-3">{tx.category}</td>
+                        <td className="py-2.5 pr-3 text-[#718096] dark:text-slate-300">
+                          {tx.category}
+                        </td>
                         <td
                           className={`py-2.5 text-right font-mono font-bold whitespace-nowrap ${
-                            isInc ? "text-emerald-500" : "text-rose-500"
+                            isInc ? "text-[#13B887]" : "text-rose-500"
                           }`}
                         >
                           {isInc ? "+" : "-"}

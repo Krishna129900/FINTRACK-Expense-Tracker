@@ -11,10 +11,10 @@ export default function GlassCard({
 
   return (
     <motion.div
-      initial={shouldReduceMotion ? false : { opacity: 0, y: 14 }}
+      initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{
-        duration: shouldReduceMotion ? 0 : 0.35,
+        duration: shouldReduceMotion ? 0 : 0.34,
         delay: shouldReduceMotion ? 0 : delay,
         ease: [0.22, 1, 0.36, 1],
       }}
@@ -24,7 +24,11 @@ export default function GlassCard({
           : undefined
       }
       onClick={onClick}
-      className={`glass-card rounded-2xl shadow-glass transition-colors duration-200 ${className}`}
+      className={`fintrack-card rounded-2xl transition-all duration-200 ${
+        hover
+          ? "hover:border-[#4361EE]/35 hover:shadow-fintrack-lg"
+          : ""
+      } ${className}`}
     >
       {children}
     </motion.div>

@@ -13,22 +13,23 @@ export default function LandingNavbar() {
   const navLinks = [
     { href: "#features", label: "Features" },
     { href: "#how-it-works", label: "How It Works" },
-    { href: "#student-money", label: "Students" },
-    { href: "#fin-g", label: "Discover FIN-G" },
+    { href: "#dashboard-preview", label: "Preview" },
+    { href: "#fin-g", label: "FIN-G AI" },
+    { href: "#security", label: "Security" },
   ];
 
   return (
     <header
-      className={`sticky top-0 z-40 border-b backdrop-blur-xl ${
+      className={`sticky top-0 z-40 border-b backdrop-blur-xl transition-colors ${
         isDark
-          ? "border-slate-800/80 bg-[#070D1A]/80"
-          : "border-slate-200/80 bg-white/90"
+          ? "border-white/10 bg-[#0A1128]/85"
+          : "border-[#E7EBF3] bg-white/90"
       }`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-        {/* Existing FINTRACK Logo */}
-        <a href="#home" className="flex items-center gap-3 select-none">
-          <div className="w-10 h-10 rounded-xl overflow-hidden border border-white/25 dark:border-slate-600/50 shadow-md bg-[#EAEDF1] shrink-0">
+        {/* Preserved Existing FINTRACK Logo */}
+        <a href="#home" className="flex items-center gap-3 select-none group">
+          <div className="w-10 h-10 rounded-xl overflow-hidden border border-[#E7EBF3] dark:border-white/20 shadow-[0_6px_18px_-4px_rgba(67,97,238,0.3)] bg-[#EAEDF1] shrink-0 transition-transform duration-200 group-hover:scale-105">
             <img
               src={fintrackMark}
               alt="FINTRACK logo"
@@ -37,7 +38,7 @@ export default function LandingNavbar() {
           </div>
           <span
             className={`text-lg font-extrabold tracking-tight ${
-              isDark ? "text-white" : "text-slate-900"
+              isDark ? "text-white" : "text-[#101B3C]"
             }`}
           >
             FIN<span className="fintrack-landing-gradient-text">TRACK</span>
@@ -47,14 +48,14 @@ export default function LandingNavbar() {
         {/* Desktop Links */}
         <nav
           className={`hidden md:flex items-center gap-7 text-sm font-medium ${
-            isDark ? "text-slate-300" : "text-slate-700"
+            isDark ? "text-slate-300" : "text-[#718096]"
           }`}
         >
           {navLinks.map((item) => (
             <a
               key={item.href}
               href={item.href}
-              className="hover:text-blue-500"
+              className="hover:text-[#4361EE] transition-colors"
             >
               {item.label}
             </a>
@@ -67,10 +68,10 @@ export default function LandingNavbar() {
             type="button"
             onClick={toggleTheme}
             aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
-            className={`p-2.5 rounded-xl border ${
+            className={`p-2.5 rounded-xl border transition-colors ${
               isDark
-                ? "border-slate-700/60 bg-slate-800/60 text-amber-400 hover:border-blue-500/50"
-                : "border-slate-200 bg-white text-blue-600 hover:border-blue-500/50"
+                ? "border-white/15 bg-[#16244C] text-amber-400 hover:border-[#4361EE]/60"
+                : "border-[#E7EBF3] bg-white text-[#4361EE] hover:border-[#4361EE]/50 hover:bg-[#F5F7FC]"
             }`}
           >
             {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
@@ -78,10 +79,10 @@ export default function LandingNavbar() {
 
           <Link
             to="/login"
-            className={`px-4 py-2 rounded-xl text-sm font-semibold ${
+            className={`px-4 py-2 rounded-xl text-sm font-semibold border transition-colors ${
               isDark
-                ? "text-slate-200 hover:bg-slate-800/70"
-                : "text-slate-800 hover:bg-slate-100"
+                ? "border-white/15 text-slate-200 hover:bg-white/10"
+                : "border-[#E7EBF3] text-[#101B3C] bg-white hover:bg-[#F5F7FC]"
             }`}
           >
             Login
@@ -89,7 +90,7 @@ export default function LandingNavbar() {
 
           <Link
             to="/register"
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold bg-gradient-to-r from-blue-600 to-emerald-500 text-white shadow-lg shadow-blue-600/25 hover:opacity-95 transition-all"
+            className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl text-sm font-semibold bg-[#4361EE] hover:bg-[#3651D4] text-white shadow-glow-blue transition-all hover:-translate-y-0.5"
           >
             Get Started
             <ArrowRight className="w-4 h-4" />
@@ -104,8 +105,8 @@ export default function LandingNavbar() {
             aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
             className={`p-2 rounded-xl border ${
               isDark
-                ? "border-slate-700/60 bg-slate-800/60 text-amber-400"
-                : "border-slate-200 bg-white text-blue-600"
+                ? "border-white/15 bg-[#16244C] text-amber-400"
+                : "border-[#E7EBF3] bg-white text-[#4361EE]"
             }`}
           >
             {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
@@ -116,8 +117,8 @@ export default function LandingNavbar() {
             aria-label="Toggle navigation menu"
             className={`p-2 rounded-xl border ${
               isDark
-                ? "border-slate-700/60 bg-slate-800/60 text-white"
-                : "border-slate-200 bg-white text-slate-800"
+                ? "border-white/15 bg-[#16244C] text-white"
+                : "border-[#E7EBF3] bg-white text-[#101B3C]"
             }`}
           >
             {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
@@ -133,8 +134,8 @@ export default function LandingNavbar() {
             exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, height: 0 }}
             className={`md:hidden border-t px-4 py-4 space-y-2 overflow-hidden ${
               isDark
-                ? "border-slate-800 bg-[#0B1220]"
-                : "border-slate-200 bg-white"
+                ? "border-white/10 bg-[#101B3C]"
+                : "border-[#E7EBF3] bg-white"
             }`}
           >
             {navLinks.map((link) => (
@@ -142,10 +143,10 @@ export default function LandingNavbar() {
                 key={link.href}
                 href={link.href}
                 onClick={() => setMobileOpen(false)}
-                className={`block px-3 py-2 rounded-xl text-sm font-medium ${
+                className={`block px-3 py-2.5 rounded-xl text-sm font-medium ${
                   isDark
-                    ? "text-slate-200 hover:bg-slate-800"
-                    : "text-slate-700 hover:bg-slate-100"
+                    ? "text-slate-200 hover:bg-white/10"
+                    : "text-[#101B3C] hover:bg-[#F5F7FC]"
                 }`}
               >
                 {link.label}
@@ -157,8 +158,8 @@ export default function LandingNavbar() {
                 onClick={() => setMobileOpen(false)}
                 className={`w-full text-center py-2.5 rounded-xl text-sm font-semibold border ${
                   isDark
-                    ? "border-slate-700 text-white"
-                    : "border-slate-200 text-slate-800"
+                    ? "border-white/15 text-white"
+                    : "border-[#E7EBF3] text-[#101B3C]"
                 }`}
               >
                 Login
@@ -166,7 +167,7 @@ export default function LandingNavbar() {
               <Link
                 to="/register"
                 onClick={() => setMobileOpen(false)}
-                className="w-full text-center py-2.5 rounded-xl text-sm font-semibold bg-gradient-to-r from-blue-600 to-emerald-500 text-white"
+                className="w-full text-center py-2.5 rounded-xl text-sm font-semibold bg-[#4361EE] text-white shadow-glow-blue"
               >
                 Get Started
               </Link>
